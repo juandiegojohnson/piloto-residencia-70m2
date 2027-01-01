@@ -1,0 +1,1273 @@
+metadados:
+  titulo: Guia Completo de Metodologia BIM, Normas ABNT Vigentes e Trilha Prática OpenBIM (CADCraft, FreeCAD 26.3 e Bonsai) para Engenharia Civil no Brasil
+  titulo_conversa: Guia OpenBIM e Engenharia Civil
+  objetivo: Consolidar a fundamentação técnica da metodologia BIM (OpenBIM), o mapa verificado das normas ABNT vigentes e revogadas, a arquitetura da pilha de software livre para hardware Linux modesto e o registro literal das instalações e configurações validadas até o momento para preparar estudante de Engenharia Civil para vagas de estágio em projetos e obras.
+  data_consolidacao: '2027-01-01'
+  data_referencia_normativa: 2026-12
+  versao_esquema: 1.0.0
+  escopo_parte: 1_de_2
+  chaves_incluidas:
+  - metadados
+  - fundamentacao_normativa_bim
+  - pilha_software_openbim
+  - instalacao_e_configuracao_linux
+  perfil_estudante:
+    graduacao: Engenharia Civil (6.º período)
+    pais: Brasil
+    ponto_de_partida: Base antiga em desenho técnico 2D no AutoCAD (a ser revisada e atualizada às normas vigentes) e início do zero na metodologia BIM e na modelagem 3D.
+    diferencial_tecnico: Conhecimentos de Python para automação, verificação normativa (IDS) e extração de dados e quantitativos de modelos IFC compatíveis com composições SINAPI.
+    meta_profissional: Conquistar vagas de estágio e preparar-se para o mercado brasileiro de projetos e obras.
+  idioma_sistema_e_apps: en-US
+  politica_idioma_interface: Todo o sistema operacional e todos os aplicativos operam em inglês americano (en-US); instruções de uso de software devem referenciar rótulos, menus, comandos e caixas de diálogo originalmente em inglês americano.
+  padrao_ortografico_documentacao: Português brasileiro culto segundo o Formulário Ortográfico de 1943 com a Lei n. 5.765/1971 (BR-1971); revisão gramatical e ortográfica automática desativada nesta conversa, salvo solicitação expressa.
+  ambiente:
+    hardware: Notebook Acer Aspire A515-45 (x86_64, AMD Ryzen 7 5700U) com recursos modestos, incapaz de rodar AutoCAD e Revit.
+    ram: 8 GB
+    sistema_operacional: Fedora 45 (Linux x86_64)
+    kernel: 7.3.11
+    shell: Zsh
+    ambiente_grafico: GNOME sobre Wayland (com execução via XWayland por QT_QPA_PLATFORM=xcb para binários Qt sem plugin Wayland)
+    usuario_linux_validado: diego (/home/diego)
+fundamentacao_normativa_bim:
+  metodologia_bim_e_openbim:
+    cad_vs_bim: 'No fluxo CAD 2D ou 3D puramente geométrico, elementos construtivos são conjuntos desconexos de linhas, polilinhas ou superfícies agrupadas por camadas, sem semântica nem relações topológicas, exigindo atualização manual dissociada entre plantas, cortes, fachadas e orçamentos. No BIM paramétrico orientado a dados, a edificação é estruturada como um banco de dados de objetos com semântica, atributos alfanuméricos, relações topológicas e hierarquia espacial explícita (IfcProject -> IfcSite -> IfcBuilding -> IfcBuildingStorey -> IfcSpace e elementos construtivos): uma janela (IfcWindow) preenche uma abertura (IfcOpeningElement) em uma parede (IfcWall), subtraindo automaticamente área líquida e volume, propagando alterações para todas as vistas e tabelas e carregando parâmetros térmicos, dimensionais e orçamentários.'
+    ciclo_de_vida_pim_aim: 'O modelo digital percorre todo o ciclo de vida do empreendimento: do programa de necessidades ao desenvolvimento multidisciplinar e à execução da obra consolida-se o Modelo de Informação do Projeto (PIM); encerrados a obra e o comissionamento, o modelo atualizado ''como construído'' (as built) é transferido ao Modelo de Informação do Ativo (AIM) para operação, manutenção preventiva e reformas.'
+    especificacoes_openbim_buildingsmart:
+      IFC: 'Industry Foundation Classes (ISO 16739-1): esquema aberto e neutro de dados que representa geometria 3D, propriedades (Property Sets / Psets), quantitativos (Quantity Sets / Qto), cronogramas, custos e relacionamentos em edificações e obras de infra-estrutura, evitando aprisionamento tecnológico (vendor lock-in).'
+      BCF: 'BIM Collaboration Format (versões 2.1 e 3.0, XML e API): padrão aberto para comunicação rastreável de problemas (issues) e solicitações de revisão, registrando câmera 3D, recorte visual, comentário técnico, responsável, status e identificadores globais únicos (GlobalId) sem troca de modelos pesados.'
+      IDS: 'Information Delivery Specification: especificação aberta em XML, legível por humanos e máquinas, que traduz requisitos contratuais de informação em regras de verificação automatizada (por exemplo, exigir Pset_WallCommon.IsExternal e código da ABNT NBR 15965 em toda IfcWall).'
+      bSDD: 'buildingSMART Data Dictionary: serviço de dicionário semântico ancorado na ISO 12006-3 que uniformiza classificações, propriedades e terminologias entre idiomas e disciplinas, estendendo o alcance do IFC sem ambigüidade.'
+    CDE: 'Common Data Environment (Ambiente Comum de Dados, série ISO 19650): fluxo controlado de contêineres de informação com identificação única, histórico imutável de revisões, metadados e quatro estados formais vigentes — Em Andamento (Work in Progress — WIP), Compartilhado (Shared, após verificação interna de garantia da qualidade), Publicado (Published, aceito formalmente pelo contratante) e Arquivado (Archived, trilha histórica de auditoria). O rascunho da revisão internacional da ISO 19650, em votação ao longo de 2026 sem publicação definitiva, propõe acrescentar o estado intermediário ''Submetido'' entre Compartilhado e Publicado.'
+    BEP: 'BIM Execution Plan (Plano de Execução BIM): documento elaborado pela equipe fornecedora em resposta aos Requisitos de Troca de Informação (EIR) do contratante, consolidando usos BIM, matriz de responsabilidades, versões de software e esquema IFC, ponto zero oficial de coordenadas, convenção de nomes e marcos de entrega.'
+    LOIN_LOD_LOI: Evolução da dupla clássica LOD (Level of Development / Level of Detail, graus 100 a 500) + LOI (Level of Information) para o LOIN (Level of Information Need — Nível de Informação Necessária), normatizado pela ISO 7817-1:2024 e adotado em guias de 2026 do BIM Fórum Brasil. O LOIN evita modelagem excessiva ao exigir quatro pré-requisitos (propósito, marco de entrega, atores e objetos) antes de definir a combinação necessária de geometria, informação alfanumérica e documentação vinculada.
+    federacao_e_clash_detection: Arquitetura, Estrutura, Instalações Hidrossanitárias e Instalações Elétricas permanecem em arquivos autorais separados e são reunidas por federação de modelos sobre o mesmo sistema de coordenadas e níveis, sem que uma disciplina edite o arquivo nativo da outra. Sobre o modelo federado executa-se a compatibilização com detecção de interferências (clash detection), identificando colisões físicas diretas (hard clashes, como tubulação de esgoto atravessando pilar) e violações de folga (clearance clashes, como falta de espaço de manutenção ou altura livre insuficiente sob vigas).
+    dimensoes_bim:
+      3D: Coordenação espacial multidisciplinar, visualização e extração coerente de pranchas técnicas.
+      4D: Vínculo dos objetos do modelo às atividades do cronograma para simulação construtiva e controle físico.
+      5D: Ligação direta das quantidades dos elementos (Qto) às composições unitárias de custo e orçamentação, como o SINAPI.
+  marco_legal_brasil:
+  - ato_normativo: Lei n. 14.133/2021 (de 1.º de abril de 2021)
+    denominacao: Nova Lei de Licitações e Contratos Administrativos
+    abrangencia: União, Estados, Distrito Federal e Municípios
+    status_vigencia: Vigente
+    dispositivo_chave: Art. 19, § 3.º
+    sintese: Estabelece que, nas licitações de obras e serviços de engenharia e arquitetura, sempre que adequada ao objeto, será preferencialmente adotada a Modelagem da Informação da Construção (BIM) ou tecnologias e processos integrados similares ou mais avançados, impondo dever de justificativa técnica nos autos caso a Administração deixe de adotá-la quando cabível.
+  - ato_normativo: Decreto n. 10.306/2020 (de 2 de abril de 2020)
+    denominacao: Utilização do BIM na execução direta ou indireta de obras e serviços de engenharia pela administração pública federal
+    abrangencia: Administração pública federal (inicialmente Ministério da Defesa, DNIT, SAC e órgãos aderentes)
+    status_vigencia: Vigente (não revogado pelo Decreto n. 11.888/2024; revisão futura prevista no Plano de Trabalho da Nova BIM BR)
+    dispositivo_chave: Art. 4.º (três fases cumulativas) e Art. 6.º, II (formato aberto não-proprietário IFC)
+    fases_implementacao:
+    - fase: 1.ª Fase
+      inicio: '2021-01-01'
+      escopo: Desenvolvimento de projetos com modelos de arquitetura, estruturas, instalações hidráulicas, climatização e elétricas, compatibilização, extração de quantitativos e geração de pranchas a partir dos modelos.
+    - fase: 2.ª Fase
+      inicio: '2024-01-01'
+      escopo: 'Em vigor: acrescenta reformas de grande relevância, gestão de obras, orçamentação, planejamento e controle da execução e atualização do modelo as built.'
+    - fase: 3.ª Fase
+      inicio: '2028-01-01'
+      escopo: Estende a exigência a obras de média ou grande relevância e incorpora o gerenciamento e a manutenção pós-obra.
+  - ato_normativo: Decreto n. 11.888/2024 (de 22 de janeiro de 2024, DOU 23/01/2024)
+    denominacao: Nova Estratégia BIM BR
+    abrangencia: Política nacional coordenada pelo Comitê Gestor da Estratégia BIM BR (presidido pelo MDIC e integrado por nove ministérios)
+    status_vigencia: Vigente (revogou expressamente o Decreto n. 9.983/2019 pelo art. 14)
+    dispositivo_chave: Art. 2.º, inciso X
+    sintese: 'Incentiva o uso de especificações técnicas abertas para interoperabilidade em BIM visando: (a) estimular a concorrência no mercado, (b) aumentar a participação e o acesso de profissionais de projetos e obras e (c) fomentar a documentação digital de ativos da União, Estados, Distrito Federal e Municípios. O Plano de Trabalho prevê a regulamentação do art. 19 da Lei n. 14.133/2021 e a adequação dos sistemas SINAPI e SICRO ao BIM.'
+  normas_abnt_bim_vigentes:
+  - norma: ABNT NBR ISO 19650-1
+    edicao_vigente: 2022 (Versão Corrigida 2:2025 — erratas de 11/2024 e 10/2025)
+    escopo: Conceitos e princípios de gestão da informação usando BIM (OIR, AIR, PIR, EIR, PIM, AIM, CDE e LOIN).
+    aplicacao_openbim: Base para organizar a estrutura de pastas do CDE local, o ciclo de estados dos contêineres e a convenção de nomenclatura.
+  - norma: ABNT NBR ISO 19650-2
+    edicao_vigente: 2022 (05/2022)
+    escopo: Fase de entrega de ativos (contratação, BEP pré e pós-contrato e verificação de garantia da qualidade antes do compartilhamento).
+    aplicacao_openbim: Governa a fase de projetos e obras e fundamenta as auditorias automatizadas pré-compartilhamento.
+  - norma: ABNT NBR ISO 19650-3
+    edicao_vigente: 2025 (10/2025)
+    escopo: Fase operacional dos ativos (gestão da informação para operação, manutenção e eventos-gatilho).
+    aplicacao_openbim: Define quais metadados de manutenção e Vida Útil de Projeto (VUP) devem sobreviver à entrega as built.
+  - norma: ABNT NBR ISO 19650-4
+    edicao_vigente: 2025 (10/2025)
+    escopo: Troca de informação (critérios de verificação de conformidade e aceite entre partes).
+    aplicacao_openbim: Conecta diretamente a auditoria de entregas IFC à validação formal em IDS via IfcTester.
+  - norma: ABNT NBR ISO 19650-5
+    edicao_vigente: 2025 (10/2025)
+    escopo: Abordagem voltada à segurança da informação para dados sensíveis de ativos.
+    aplicacao_openbim: Orienta triagem de segurança e permissões de acesso em CDEs de obras críticas.
+  - norma: ABNT NBR ISO 19650-6
+    edicao_vigente: 2026 (08/2026)
+    escopo: Gestão de informações de saúde e segurança ao longo do ciclo de vida do ativo.
+    aplicacao_openbim: Permite associar riscos de segurança do trabalho e manutenção aos objetos IFC do modelo.
+  - norma: ABNT NBR 15965 (Partes 1 a 7)
+    edicao_vigente: 'Parte 1: 07/2011; Parte 2: 07/2012; Parte 3: 12/2014; Parte 4: 04/2021; Parte 5: 05/2022; Parte 6: 05/2022; Parte 7: 12/2015'
+    escopo: Sistema brasileiro de classificação da informação da construção, estruturado segundo a ABNT NBR ISO 12006-2:2018.
+    aplicacao_openbim: Gravação de códigos via IfcClassificationReference no Bonsai, com destaque para a Parte 5:2022 — tabelas 3E (Elementos) e 3R (Resultados) para elo com composições SINAPI.
+  - norma: ABNT NBR ISO 16739-1
+    edicao_vigente: 2026 (publicada em 06/08/2026)
+    escopo: Adota o esquema IFC 4.3 (4.3.2.0 / IFC4X3_ADD2 = ISO 16739-1:2024) como norma brasileira, cobrindo edificações e infra-estrutura.
+    aplicacao_openbim: Referência normativa nacional do IFC; como o suporte ao IFC 4.3 ainda varia entre aplicativos de mercado, o IFC 4 permanece como linha de base mais segura em edificações residenciais na ausência de teste prévio acordado no BEP.
+  - norma: ISO 7817-1 e ABNT PR 1015 (referências complementares)
+    edicao_vigente: ISO 7817-1:2024 (sem tradução ABNT até dez/2026) e ABNT PR 1015
+    escopo: Especificação internacional de LOIN (ISO 7817-1) e Prática Recomendada ABNT sobre CDE (ABNT PR 1015).
+    aplicacao_openbim: Adotadas pelo BIM Fórum Brasil (2026) para definir requisitos geométricos, alfanuméricos e documentais de entrega.
+  normas_abnt_tecnicas_vigentes:
+    camada_1_desenho_tecnico_documentacao_e_etapas:
+    - norma: ABNT NBR 16752
+      edicao_vigente: 2020 (01/2020)
+      objetivo: 'Apresentação em folhas de desenho: formatos série A (A0–A4), margens, legenda/carimbo, dobramento e escalas.'
+      impacto_modelagem_e_prancha: Templates de prancha (.dxf no CADCraft e .svg no FreeCAD/Bonsai) com margem esquerda de 20 mm, demais margens de 10 mm, linha do quadro de 0,7 mm (A2–A4) ou 1,0 mm (A0–A1) e legenda horizontal de 180 mm no canto inferior direito, permitindo dobramento em A4 com carimbo visível.
+    - norma: ABNT NBR 16861
+      edicao_vigente: 2020 (substituiu NBR 8402 e NBR 8403)
+      objetivo: Requisitos para tipos e larguras de linhas e escrita técnica em desenhos.
+      impacto_modelagem_e_prancha: Organização de camadas ByLayer com série padronizada de larguras (0,13 / 0,18 / 0,25 / 0,35 / 0,50 / 0,70 / 1,00 mm), diferenciando corte, vista e linhas auxiliares, com fontes TrueType sem serifa.
+    - norma: ABNT NBR 17006
+      edicao_vigente: '2021'
+      objetivo: Métodos de projeção ortográfica (1.º diedro no Brasil) e disposição relativa das vistas.
+      impacto_modelagem_e_prancha: Configuração de projeção de 1.º diedro (First Angle) no TechDraw do FreeCAD e inserção do símbolo do diedro na legenda quando pertinente.
+    - norma: ABNT NBR 17067
+      edicao_vigente: '2022'
+      objetivo: 'Especificidades das representações ortográficas: cortes, seções, vistas parciais/auxiliares e hachuras.'
+      impacto_modelagem_e_prancha: Posicionamento e identificação de Section Planes (FreeCAD) e câmeras de corte (Bonsai), setas de sentido de observação e distinção de hachuras por material.
+    - norma: ABNT NBR 17068
+      edicao_vigente: 2022 (09/2022)
+      objetivo: Representação de dimensões, linhas de cota e de chamada, níveis e tolerâncias.
+      impacto_modelagem_e_prancha: Estilos de cota (DIMSTYLE no CADCraft e estilos no FreeCAD/Bonsai) com unidade única por vista, sem sobreposição, cotas auxiliares entre parênteses () e notação uniforme de níveis.
+    - norma: ABNT NBR 6492
+      edicao_vigente: '2021'
+      objetivo: Documentação técnica para projetos arquitetônicos e urbanísticos (documentos gráficos e escritos).
+      impacto_modelagem_e_prancha: 'Proporção de larguras de linha 1 : 1/2 : 1/4 (extralarga, larga, estreita), escrita sem serifa e sem itálico (salvo palavras estrangeiras), linhas de chamada parando de 2 a 3 mm do elemento, cifras de 2,5 mm ou 1,8 mm, marcação exclusiva de cotas verticais e níveis nos cortes e codificação de esquadrias amarrada ao quadro de esquadrias.'
+    - norma: Série ABNT NBR 16636
+      edicao_vigente: Parte 1:2017; Parte 2:2017; Parte 3:2020; Parte 4:2023; Parte 5:2025
+      objetivo: 'Elaboração de serviços técnicos especializados: Diretrizes (1), Projeto arquitetônico (2), Urbanístico (3), Paisagístico (4) e Interiores (5).'
+      impacto_modelagem_e_prancha: Estrutura a evolução progressiva do modelo BIM (Estudo Preliminar -> Anteprojeto -> Projeto Legal -> Projeto Básico -> Projeto Executivo), vinculando cada etapa da Parte 2 a um marco de LOIN no BEP.
+    camada_2_arquitetura_desempenho_acessibilidade_e_areas:
+    - norma: Série ABNT NBR 15575
+      edicao_vigente: Parte 1:2025; Parte 2:2013 (conf. 01/2022); Parte 3:2021; Parte 4:2025; Parte 5:2025; Parte 6:2021
+      objetivo: 'Desempenho de edificações habitacionais: Requisitos gerais (1), Estruturas (2), Pisos (3), Vedações verticais (4), Coberturas (5) e Hidrossanitários (6).'
+      impacto_modelagem_e_prancha: Exigida pela CAIXA em financiamentos habitacionais (como MCMV) e em perícias. No IFC, impõe preenchimento de Pset_*Common (ThermalTransmittance, AcousticRating, FireRating), especificação de Vida Útil de Projeto (VUP) e declaração do nível de desempenho (Mínimo, Intermediário ou Superior).
+    - norma: ABNT NBR 9050
+      edicao_vigente: 2020 (Versão Corrigida:2021)
+      objetivo: Acessibilidade a edificações, mobiliário, espaços e equipamentos urbanos.
+      impacto_modelagem_e_prancha: 'Parâmetros geométricos auditáveis em Python/IDS: portas com vão livre mínimo 0,80 x 2,10 m, módulo de referência 0,80 x 1,20 m, área de giro Ø 1,50 m em sanitários acessíveis/adaptáveis, corredores >= 0,90 m e rampas com inclinação <= 8,33%.'
+    - norma: ABNT NBR 12721
+      edicao_vigente: 2006 (Versão Corrigida 3:2021, conf. 03/2024)
+      objetivo: Avaliação de custos unitários (CUB), cálculo de áreas e rateio (Quadros I a VIII) para incorporação imobiliária.
+      impacto_modelagem_e_prancha: Exige modelagem rigorosa de IfcSpace separando área útil (piso livre sem paredes) de área privativa real (inclui paredes internas/externas e metade das divisórias) e aplicação de coeficientes de equivalência sem confusão com área computável municipal.
+    - norma: Código de Obras Municipal e Zoneamento
+      edicao_vigente: Legislação local vigente em cada município
+      objetivo: 'Parâmetros urbanísticos e edilícios de licenciamento (alvará): Taxa de Ocupação (TO), Coeficiente de Aproveitamento (CA), Taxa de Permeabilidade (TP), recuos, pé-direito mínimo e aberturas de iluminação/ventilação.'
+      impacto_modelagem_e_prancha: Modelagem do lote (IfcSite) com recuos oficiais e parametrização de IfcSpace e IfcWindow para conferência das razões mínimas de iluminação/ventilação (usualmente 1/6 a 1/5 para permanência prolongada e 1/8 a 1/6 para áreas molhadas ou transitórias).
+    camada_3_estruturas_concreto_armado_e_fundacoes:
+    - norma: ABNT NBR 6118
+      edicao_vigente: 2026 (publicada em 11/03/2026; incorpora 2023 + erratas + Emenda 1)
+      objetivo: Projeto de estruturas de concreto simples, armado e protendido (durabilidade, ELU, ELS, detalhamento e Avaliação Técnica de Projeto — ATP). Citada em 913 composições SINAPI e 208 editais no PNCP.
+      impacto_modelagem_e_prancha: 'Define CAA I–IV, fck mínimo (20 MPa CAA I; 25 MPa CAA II; 30 MPa CAA III; 40 MPa CAA IV) e cobrimentos nominais (laje 20/25/35/45 mm; viga/pilar 25/30/40/50 mm; contato com solo 30/30/40/50 mm) gravados em IfcColumn, IfcBeam e IfcSlab. Fixa seções mínimas (pilar >= 19 cm, admitida redução até 14 cm com área >= 360 cm² e coeficiente adicional gama_n sob verificação estrutural; laje maciça >= 7 cm cobertura e >= 8 cm piso). Atualização crítica de 2026 para compatibilização (item 13.2.5.1): furos dispensados de verificação em vigas limitam-se a <= 12 x 12 cm (retangular) ou Ø <= 12,5 cm (circular), sempre <= h/3, na zona tracionada e distantes >= 2h das faces de apoio e entre furos no mesmo tramo; inclui ainda controle térmico (DEF).'
+    - norma: ABNT NBR 6120
+      edicao_vigente: 2019 (Versão Corrigida:2019)
+      objetivo: Ações para o cálculo de estruturas de edificações (pesos específicos de materiais e sobrecargas de utilização, incluindo garagens).
+      impacto_modelagem_e_prancha: Materiais atribuídos no FreeCAD/Bonsai (concreto 25 kN/m³, alvenaria, argamassa) e ocupação declarada em cada IfcSpace alimentam o levantamento de cargas permanentes e variáveis.
+    - norma: ABNT NBR 6122
+      edicao_vigente: 2022 (03/2022; edição 2019 + Emenda 1:2022)
+      objetivo: Projeto e execução de fundações (em interface com sondagem SPT NBR 6484:2020, ELU geotécnicos e fundações rasas e profundas).
+      impacto_modelagem_e_prancha: Modelagem de sapatas (IfcFooting), vigas baldrames e blocos com cotas reais de apoio, lastro de concreto magro, cobrimento mínimo em contato com solo (30–50 mm) e previsão de escavação.
+    - norma: ABNT NBR 8681
+      edicao_vigente: 2025 (publicada em 29/09/2025; substituiu 2003/2004)
+      objetivo: Ações e segurança nas estruturas — método dos estados-limite (ELU e ELS), combinações e coeficientes parciais (gama_g, gama_q, gama_p, gama_epsilon).
+      impacto_modelagem_e_prancha: Governa as combinações de cálculo documentadas no memorial estrutural que acompanha o modelo, em conjunto com a NBR 6123:2023 (vento) e a NBR 15200:2024 (situação de incêndio).
+    - norma: ABNT NBR 7191 (com NBR 7480 e NBR 14931)
+      edicao_vigente: NBR 7191:1982 (conf. 02/2022); NBR 7480:2024; NBR 14931:2023
+      objetivo: Execução de desenhos para obras de concreto armado (fôrmas e armação), requisitos de aço CA-50/CA-60 (7480) e execução de estruturas de concreto (14931).
+      impacto_modelagem_e_prancha: Orienta a Planta de Fôrmas (eixos numerados, seções b x h, cotas de topo de lajes/vigas e rebaixos) e o detalhamento de armaduras (posições N1, N2, bitola, espaçamento, dobras e tabela-resumo de aço em kg por bitola, aderente ao Reinforcement WB do FreeCAD e ao SINAPI).
+    camada_4_instalacoes_prediais_residenciais:
+    - norma: ABNT NBR 5626
+      edicao_vigente: 2020 (Versão Corrigida:2020)
+      objetivo: Sistemas prediais de água fria e água quente — projeto, execução, operação e manutenção (unificou NBR 5626:1998 e NBR 7198:1993).
+      impacto_modelagem_e_prancha: Modelar reservatório, alimentador (reposição do consumo diário em até 3 h em residência unifamiliar), barrilete, registros e ramais (IfcPipeSegment / IfcPipeFitting) respeitando pressão estática <= 400 kPa (40 mca), pressão dinâmica >= 10 kPa (1 mca; 5 kPa em caixa de descarga), controle de ruído e golpe de aríete (referência prática usual de velocidade <= 3 m/s em ramais e 0,6–1,0 m/s no alimentador), evitando travessias em pilares/vigas e emitindo vistas isométricas.
+    - norma: ABNT NBR 8160 (com NBR 17076 na ausência de rede coletora pública)
+      edicao_vigente: NBR 8160:1999 (conf. 05/2022); NBR 17076:2025 (errata 05/2025)
+      objetivo: Sistemas prediais de esgoto sanitário (UHC, desconectores, declividades, ventilação e caixas) e tanques sépticos/tratamento complementar de menor porte (17076).
+      impacto_modelagem_e_prancha: 'Modelagem 3D com caimento real obrigatório: declividade mínima de 2% até DN 75 e 1% para DN >= 100, conferindo interferência com vigas baldrames; fecho hídrico >= 50 mm; ramal de ventilação nas distâncias máximas do desconector (DN 40: 1,00 m; DN 50: 1,20 m; DN 75: 1,80 m; DN 100: 2,40 m); caixa de gordura exclusiva da cozinha; caixas de inspeção; proibição absoluta de mistura com águas pluviais.'
+    - norma: ABNT NBR 10844
+      edicao_vigente: 1989 (conf. 11/2023; revisão em estudo)
+      objetivo: Instalações prediais de águas pluviais — calhas, condutores verticais/horizontais e caixas de areia.
+      impacto_modelagem_e_prancha: 'Sistema 100% independente do esgoto sanitário: calhas, condutores verticais (diâmetro mínimo usual 75 mm), condutores horizontais enterrados com declividade mínima de 0,5% (lâmina de projeto 2/3) e caixas de areia nas junções, mudanças de direção/declividade e no máximo a cada 20 m.'
+    - norma: ABNT NBR 5410
+      edicao_vigente: 2004 (Versão Corrigida:2008, conf. 11/2018; revisão em 2.ª Consulta Nacional em 2026)
+      objetivo: Instalações elétricas de baixa tensão — previsão de cargas, circuitos, proteção (DR/disjuntores), condutores e eletrodutos.
+      impacto_modelagem_e_prancha: QDC acessível, pontos de luz (mín. 100 VA nos primeiros 6 m² + 60 VA a cada 4 m² inteiros), TUGs (1 a cada 5 m em salas/quartos de 100 VA; 1 a cada 3,5 m em cozinha/área de serviço com as 3 primeiras de 600 VA; mín. 1 de 600 VA no banheiro), circuitos exclusivos de TUEs (chuveiro), proteção DR <= 30 mA e eletrodutos (IfcCableCarrierSegment) respeitando taxa máxima de ocupação sem seccionar armaduras.
+  normas_revogadas_descartadas:
+  - normas_revogadas:
+    - ABNT NBR 10126:1987 (Corr. 1998)
+    - ABNT NBR 8404:1984
+    situacao: Canceladas e substituídas
+    norma_substituta_vigente: ABNT NBR 17068:2022
+    armadilha_evitada: Elimina regras defasadas de cotagem e adota diretrizes atuais de dimensões auxiliares, níveis e tolerâncias.
+  - normas_revogadas:
+    - ABNT NBR 6492:1994
+    situacao: Cancelada e substituída
+    norma_substituta_vigente: ABNT NBR 6492:2021
+    armadilha_evitada: Atualiza hierarquia de traços, vedação ao itálico (salvo palavras estrangeiras) e organização entre documentos gráficos e escritos.
+  - normas_revogadas:
+    - ABNT NBR 8402:1994
+    - ABNT NBR 8403:1984
+    situacao: Canceladas e substituídas
+    norma_substituta_vigente: ABNT NBR 16861:2020
+    armadilha_evitada: Unifica larguras de linha (série 0,13 a 2,00 mm) e requisitos de escrita técnica em um único normativo.
+  - normas_revogadas:
+    - ABNT NBR 10067:1995
+    situacao: Cancelada e substituída
+    norma_substituta_vigente: ABNT NBR 17006:2021
+    armadilha_evitada: Atualiza princípios gerais de projeção ortográfica (1.º diedro) e disposição de vistas.
+  - normas_revogadas:
+    - ABNT NBR 10068:1987
+    - ABNT NBR 10582:1988
+    - ABNT NBR 13142 (cancelada em 06/2017)
+    - ABNT NBR 8196 (cancelada em 08/2016)
+    situacao: Canceladas e incorporadas em 01/2020
+    norma_substituta_vigente: ABNT NBR 16752:2020
+    armadilha_evitada: Descarta definitivamente as antigas margem esquerda de 25 mm e legenda de 178 mm, adotando margens 20 mm / 10 mm e legenda de 180 mm.
+  - normas_revogadas:
+    - ABNT NBR 11145:1990
+    - ABNT NBR 12288:1992
+    - ABNT NBR 12298
+    situacao: Canceladas e substituídas
+    norma_substituta_vigente: ABNT NBR 17067:2022
+    armadilha_evitada: Padroniza vistas auxiliares, cortes, seções e representações ortográficas específicas.
+  - normas_revogadas:
+    - ABNT NBR 13532:1995
+    situacao: Cancelada e substituída
+    norma_substituta_vigente: ABNT NBR 16636-2:2017 (integrada à série ABNT NBR 16636-1 a 5)
+    armadilha_evitada: Substitui etapas antigas pela estrutura moderna de desenvolvimento do projeto arquitetônico.
+  - normas_revogadas:
+    - ABNT NBR 5626:1998
+    - ABNT NBR 7198:1993
+    situacao: Canceladas e unificadas
+    norma_substituta_vigente: ABNT NBR 5626:2020 (Corr. 2020)
+    armadilha_evitada: Unifica água fria e água quente sob foco de desempenho (NBR 15575-6) e revisa critérios de reposição e golpe de aríete.
+  - normas_revogadas:
+    - ABNT NBR 7229
+    - ABNT NBR 13969
+    situacao: Canceladas em 04/2024
+    norma_substituta_vigente: ABNT NBR 17076:2025 (errata 05/2025)
+    armadilha_evitada: Adota o novo padrão de tanques sépticos e tratamento complementar de menor porte onde inexiste rede coletora pública.
+  - normas_revogadas:
+    - ABNT NBR 8681:2003 (Corr. 2004)
+    situacao: Cancelada e substituída em 29/09/2025
+    norma_substituta_vigente: ABNT NBR 8681:2025
+    armadilha_evitada: Atualiza conceitos, terminologia e compatibilização das combinações de ações estruturais.
+  - normas_revogadas:
+    - ABNT NBR 6118:2014
+    - ABNT NBR 6118:2023 (sem Emenda 1)
+    situacao: Substituídas em 11/03/2026
+    norma_substituta_vigente: ABNT NBR 6118:2026 (2023 + erratas + Emenda 1)
+    armadilha_evitada: Incorpora limites atualizados de furos em vigas (12 x 12 cm ou Ø 12,5 cm e <= h/3), controle térmico (DEF) e Avaliação Técnica de Projeto (ATP).
+pilha_software_openbim:
+- nome: CADCraft (storytold/cadcraft)
+  versao_exata: v0.22.1
+  metodo_distribuicao: Flatpak (instalado no Fedora 45); também distribuído via .deb, AppImage e Snap (sudo snap install cadcraft)
+  status_instalacao: Instalado no Fedora 45 via Flatpak (pronto para a Fase 1 — Semanas 1 a 3).
+  caminho_executavel_ou_escopo: 'Aplicativo Flatpak instalado no Fedora 45 (interface em en-US); escopo: Fase 1 (desenho técnico 2D) e detalhes 2D avulsos.'
+  finalidade: Retomada do desenho técnico 2D com fluxo de linha de comando compatível com AutoCAD (LINE, OFFSET, TRIM, HATCH, DIMLINEAR), organização de camadas ByLayer e penas (NBR 16861), cotagem (NBR 17068), blocos, tabela de esquadrias, Paper Space com viewports escalados, pranchas dobráveis (NBR 16752 e NBR 6492), plotagem PDF vetorial e CLI headless/JSON.
+  observacoes_compatibilidade: Binário nativo ultraleve em Rust com baixíssimo consumo de RAM; certificar-se de utilizar storytold/cadcraft (getartcraft.com) sem confundi-lo com o CadCraft Studio baseado em navegador WebView. Para arquivos .dwg recebidos ou enviados a escritórios de AutoCAD, converter previamente para .dxf (ACAD2018) com Audit via ODA File Converter ou validar com cadcraft-cli roundtrip.
+  limitacoes_conhecidas: 'Estágio pré-alfa de desenvolvimento acelerado: paridade estimada frente ao AutoCAD entre 28% (desenhista 2D típico) e 46% (uso essencial), com prontidão geral para produção em torno de 38%. Não substitui integralmente o AutoCAD em criação de blocos dinâmicos complexos, edição de XREFs no local, leitura de arquivos binários .ctb legados (usa estilos internos como monochrome.ctb e espessuras ByLayer) ou fontes proprietárias .shx (convertidas em traços não pesquisáveis no PDF).'
+- nome: ODA File Converter
+  versao_exata: ODA SDK 27.12.0 (Qt 6.9.3)
+  metodo_distribuicao: AppImage oficial Linux x64 (QT6)
+  status_instalacao: Instalado, configurado com wrapper Zsh + ícone SVG GNOME e validado no Fedora 45 (abertura por terminal e lançador gráfico confirmadas).
+  caminho_executavel_ou_escopo: AppImage em ~/Apps/ODAFileConverter/ODAFileConverter.AppImage; wrapper executável em ~/.local/bin/ODAFileConverter (/home/diego/.local/bin/ODAFileConverter); atalho em ~/.local/share/applications/oda-file-converter.desktop; ícone em ~/.local/share/icons/hicolor/scalable/apps/oda-file-converter.svg.
+  finalidade: Conversão offline em lote (interface gráfica e CLI) entre arquivos .dwg e .dxf de versões antigas até ACAD2018+ com reparo interno (Audit), atuando como escudo de fidelidade para o CADCraft, ponte de leitura/gravação .dwg nas preferências Draft/BIM do FreeCAD e backend local para o módulo Python ezdxf.addons.odafc.
+  observacoes_compatibilidade: No Fedora 45, deve-se usar exclusivamente o AppImage e evitar o pacote .rpm oficial (que acusa falsas dependências exigindo --nodeps e falha pela ausência da biblioteca legada libxcb-util.so.0). No GNOME Wayland exige QT_QPA_PLATFORM=xcb, encapsulado automaticamente no script wrapper ~/.local/bin/ODAFileConverter. Caso o sistema não possua FUSE 2, requer fuse e fuse-libs ou execução com --appimage-extract-and-run. O campo Input Folder inicia por padrão em /sdcard (comportamento da compilação ODA).
+  limitacoes_conhecidas: Software gratuito porém de código fechado; a interface gráfica processa pastas completas (Input Folder e Output Folder) em vez de arquivos isolados; o AppImage não embute ícone vetorial otimizado para o GNOME (resolvido via ícone SVG personalizado).
+- nome: FreeCAD (Bancadas BIM, TechDraw e Reinforcement)
+  versao_exata: 26.3.0 (lançado em 3 de dezembro de 2026)
+  metodo_distribuicao: AppImage oficial ou Flatpak x86_64 (planejado para a Fase 2)
+  status_instalacao: Planejado para a Fase 2 (regra de uma ferramenta por fase — não instalado nesta etapa).
+  caminho_executavel_ou_escopo: 'Escopo: Semanas 4 a 6 (Arquitetura 3D e pranchas TechDraw) e Semanas 8 a 11 (Estrutura, Reinforcement WB, Instalações Hidrossanitárias e Elétricas).'
+  finalidade: Modelagem paramétrica B-rep 3D completa em .FCStd nativo (paredes, lajes, pilares, vigas, cobertura, escadas, esquadrias e instalações), paginação de revestimentos (BIM_Covering), detalhamento didático de armaduras (Reinforcement WB), consultas SQL vinculadas ao modelo (BIM_Report), geração de plantas, cortes e elevações (TechDraw com Screen Mode e templates SVG NBR 16752), auditoria no Console Python e exportação IFC 4/4.3 limpa via BIM Preflight Checks.
+  observacoes_compatibilidade: Compilado contra OpenCASCADE 8 com recálculos em segundo plano para melhor responsividade em hardware de 8 GB de RAM. Apontar nas preferências Draft/BIM para ~/.local/bin/ODAFileConverter para suporte automático a .dwg. Recomenda-se modelar em .FCStd nativo nos primeiros projetos em vez do modo NativeIFC ainda em amadurecimento.
+  limitacoes_conhecidas: Não executa dimensionamento estrutural, hidráulico ou elétrico automatizado segundo normas brasileiras (exige cálculo prévio em planilhas ou scripts Python); demanda criação inicial de folhas-modelo SVG (NBR 16752/6492/7191); novas exportações de .FCStd para .ifc podem sobrescrever Psets e classificações inseridos manualmente no Bonsai caso não se aplique script de enriquecimento.
+- nome: Blender + Bonsai Studio
+  versao_exata: Blender 4.5 LTS a 5.2 + Bonsai v0.9.0 (lançado em 20 de outubro de 2026)
+  metodo_distribuicao: Tarball oficial do Blender + extensão Bonsai 0.9.0 (build -py311 para Blender < 5.1; build Python 3.13 para Blender 5.1+)
+  status_instalacao: Planejado para as Fases 2, 3 e 4 (regra de uma ferramenta por fase — não instalado nesta etapa).
+  caminho_executavel_ou_escopo: 'Escopo: Semana 7 (curadoria semântica, NBR 15965, Psets, Qto e georreferenciamento), Semana 12 (federação, IfcClash e BCF) e Semanas 13 a 15 (IfcCSV e quantitativos).'
+  finalidade: 'Autoria e curadoria nativa diretamente sobre o esquema IFC (IFC 2x3, IFC 4 e IFC 4.3 / IFC4X3_ADD2) sem tradução: classificação ABNT NBR 15965 e bSDD, gestão de Property Sets (Psets) e Quantity Sets (Qto_*), georreferenciamento (IfcMapConversion + SIRGAS 2000), documentação 2D SVG/CSS (PDF via Inkscape), extração IfcCSV, federação multidisciplinar, detecção de interferências (IfcClash), BCF 2.1/3.0, IDS, planejamento 4D e custos 5D.'
+  observacoes_compatibilidade: Segundo benchmark interno dos desenvolvedores em 14 modelos (sem benchmark independente publicado até dezembro de 2026), o motor IfcOpenShell reformulado da versão 0.9.0 abre arquivos IFC de 2,5 a 3,4 vezes mais rápido consumindo menos da metade da RAM face à versão 0.8.5. Atenção à correspondência exata entre a versão Python do Blender instalado e o build da extensão Bonsai.
+  limitacoes_conhecidas: Não executa cálculo estrutural/MEP automatizado segundo normas brasileiras; bibliotecas de fabricantes nacionais concentram-se ainda em .rfa (Revit); requer curva inicial na customização de folhas de estilo SVG/CSS para aderência gráfica à NBR 6492:2021 e apoio do Inkscape para gerar PDF final.
+- nome: Bonsai Viewer
+  versao_exata: Série 0.9.0
+  metodo_distribuicao: Binário nativo Linux x64 (planejado para as Fases 2 e 3)
+  status_instalacao: Planejado para a Fase 2 (não instalado nesta etapa).
+  caminho_executavel_ou_escopo: 'Escopo: Semanas 7 e 12 (inspeção rápida, medição e federação multidisciplinar .ifcfed).'
+  finalidade: Visualização ultraleve de modelos IFC com caches geométricos locais (.ifcview), federação de múltiplas disciplinas (.ifcfed), cortes rápidos, medições e coloração por propriedade sem carregar a interface completa do Blender.
+  observacoes_compatibilidade: Desenhado para operação rápida com baixo consumo de memória em Linux com 8 GB de RAM.
+  limitacoes_conhecidas: A versão inicial destina-se exclusivamente à visualização e medição espacial, não incluindo ainda detecção de conflitos (clash detection), que permanece no Bonsai Studio e no utilitário ifcclash.
+- nome: Python OpenBIM e Bibliotecas
+  versao_exata: 'Python 3.11–3.13 + ifcopenshell 0.9.0.post1 (pacotes complementares: ifctester, ifcclash, ifccsv, bcf-client, pandas, openpyxl e ezdxf com ezdxf.addons.odafc)'
+  metodo_distribuicao: Ambiente virtual Python (venv) via pip install ifcopenshell ifctester ifcclash ifccsv bcf-client pandas openpyxl (ou uv)
+  status_instalacao: Planejado para a Fase 4 (não instalado nesta etapa).
+  caminho_executavel_ou_escopo: 'Escopo: Semanas 14 a 16 (validação IDS, clash detection em lote filtrado, extração de quantitativos SINAPI para CSV/XLSX, scripts no Console Python do FreeCAD e automação 2D com ezdxf).'
+  finalidade: Auditoria normativa automatizada com arquivos .ids (IfcTester gerando relatórios Console/HTML/JSON/SQLite/ODS), detecção de interferências filtrada por grupos em baixa RAM (IfcClash), extração rastreável de quantitativos por GlobalId conforme Cadernos Técnicos SINAPI e leitura/gravação programática de DWG via ezdxf.addons.odafc.
+  observacoes_compatibilidade: Executa em segundos em Linux com 8 GB de RAM; o módulo ezdxf.addons.odafc aciona localmente o wrapper ~/.local/bin/ODAFileConverter já validado.
+  limitacoes_conhecidas: Em 8 GB de RAM, o IfcClash deve sempre receber seletores explícitos de Grupo A contra Grupo B (evitando comparação global todos-contra-todos). A 11.ª edição do Livro SINAPI (março de 2026) ainda não possui capítulo formal de integração BIM, exigindo mapeamento explícito em script dos Qto_* às regras dos Cadernos Técnicos.
+instalacao_e_configuracao_linux:
+- etapa: 1
+  descricao: Download do AppImage oficial Linux x64 (QT6) do ODA File Converter no portal da Open Design Alliance (aproximadamente 100 MB, gratuito e sem cadastro obrigatório), optando pelo AppImage autocontido em vez do pacote .rpm para evitar conflitos de dependências e ausência de libxcb-util.so.0 no Fedora 45.
+  comandos_zsh: []
+  arquivos_criados_ou_alterados:
+  - caminho: ~/Downloads/ODAFileConverter_QT6_lnxX64_*.AppImage
+    permissoes: padrão de download (posteriormente movido e marcado executável)
+    conteudo: Binário AppImage baixado de https://www.opendesign.com/guestfiles/oda_file_converter (ODA SDK version 27.12.0, Qt version 6.9.3).
+  validacao_terminal: Arquivo AppImage salvo em ~/Downloads e reconhecido pelo padrão Zsh ~/Downloads/ODAFileConverter*.AppImage(N).
+- etapa: 2
+  descricao: Criação dos diretórios fixos de aplicativo e binários do usuário, movimentação segura do AppImage para ~/Apps/ODAFileConverter/ODAFileConverter.AppImage, concessão de permissão de execução e criação inicial do link simbólico em ~/.local/bin/ODAFileConverter.
+  comandos_zsh:
+  - mkdir -p ~/Apps/ODAFileConverter ~/.local/bin
+  - oda_files=(~/Downloads/ODAFileConverter*.AppImage(N))
+  - (( $#oda_files )) && mv -- "$oda_files[1]" ~/Apps/ODAFileConverter/ODAFileConverter.AppImage || print -u2 "Nenhum AppImage do ODA encontrado em ~/Downloads"
+  - chmod +x ~/Apps/ODAFileConverter/ODAFileConverter.AppImage
+  - ln -sf ~/Apps/ODAFileConverter/ODAFileConverter.AppImage ~/.local/bin/ODAFileConverter
+  arquivos_criados_ou_alterados:
+  - caminho: ~/Apps/ODAFileConverter/ODAFileConverter.AppImage
+    permissoes: +x (executável)
+    conteudo: Binário AppImage oficial ODA File Converter (SDK 27.12.0, Qt 6.9.3).
+  - caminho: ~/.local/bin/ODAFileConverter
+    permissoes: link simbólico (substituído por script wrapper na Etapa 5)
+    conteudo: Link simbólico inicial apontando para ~/Apps/ODAFileConverter/ODAFileConverter.AppImage.
+  validacao_terminal: 'Comandos executados sem erro no Zsh (duração exibida no prompt: 8s); binário posicionado em ~/Apps/ODAFileConverter/ODAFileConverter.AppImage.'
+- etapa: 3
+  descricao: Verificação da resolução do comando no $PATH do Zsh e teste inicial de execução, acompanhados dos comandos preventivos de compatibilidade para FUSE 2 e XWayland no Fedora 45 + GNOME Wayland.
+  comandos_zsh:
+  - whence -v ODAFileConverter
+  - ODAFileConverter
+  - sudo dnf install fuse fuse-libs
+  - ~/Apps/ODAFileConverter/ODAFileConverter.AppImage --appimage-extract-and-run
+  - QT_QPA_PLATFORM=xcb ODAFileConverter
+  arquivos_criados_ou_alterados: []
+  validacao_terminal: 'whence -v ODAFileConverter confirmou ''ODAFileConverter is /home/diego/.local/bin/ODAFileConverter''. A execução direta de ODAFileConverter sem QT_QPA_PLATFORM=xcb falhou no Wayland com a mensagem: qt.qpa.plugin: Could not find the Qt platform plugin "wayland" in "" (tempo registrado: 31s). Os comandos preventivos de FUSE 2 não foram necessários porque o AppImage montou normalmente.'
+- etapa: 4
+  descricao: Criação inicial do lançador de aplicativo (.desktop) no menu do GNOME injetando QT_QPA_PLATFORM=xcb e execução de comando ilustrativo em lote no Zsh para demonstração da sintaxe CLI (com o curinga '*.dwg' entre aspas simples para evitar expansão prematura pelo Zsh).
+  comandos_zsh:
+  - mkdir -p ~/.local/share/applications
+  - |-
+    cat <<EOF > ~/.local/share/applications/oda-file-converter.desktop
+    [Desktop Entry]
+    Type=Application
+    Name=ODA File Converter
+    Comment=Conversor em lote entre DWG e DXF
+    Exec=env QT_QPA_PLATFORM=xcb $HOME/.local/bin/ODAFileConverter
+    Terminal=false
+    Categories=Graphics;Engineering;
+    EOF
+  - update-desktop-database ~/.local/share/applications
+  - ODAFileConverter "$PWD/entrada_dwg" "$PWD/saida_dxf" ACAD2018 DXF 0 1 '*.dwg'
+  arquivos_criados_ou_alterados:
+  - caminho: ~/.local/share/applications/oda-file-converter.desktop
+    permissoes: 0644 (versão inicial sem chave Icon=, atualizada na Etapa 6)
+    conteudo: |
+      [Desktop Entry]
+      Type=Application
+      Name=ODA File Converter
+      Comment=Conversor em lote entre DWG e DXF
+      Exec=env QT_QPA_PLATFORM=xcb /home/diego/.local/bin/ODAFileConverter
+      Terminal=false
+      Categories=Graphics;Engineering;
+  validacao_terminal: 'Pelo menu do GNOME, a janela gráfica do ODA File Converter (ODA SDK version 27.12.0, Qt version 6.9.3) abriu perfeitamente com Audit marcado e Input Folder padrão ''/sdcard'', porém com ícone genérico de engrenagens azuis. No terminal Zsh, o comando CLI ilustrativo reproduziu qt.qpa.plugin: Could not find the Qt platform plugin "wayland" in "" (took 3s) por invocar o link simbólico sem QT_QPA_PLATFORM=xcb.'
+- etapa: 5
+  descricao: Remoção obrigatória do link simbólico em ~/.local/bin/ODAFileConverter (evitando sobrescrever o AppImage alvo) e criação de script wrapper em Zsh que exporta QT_QPA_PLATFORM=xcb por padrão, garantindo execução sem erros no terminal Zsh, no FreeCAD e em scripts Python (ezdxf), seguida de auditoria sintática via zsh -n.
+  comandos_zsh:
+  - |-
+    rm -f ~/.local/bin/ODAFileConverter && cat <<'EOF' > ~/.local/bin/ODAFileConverter
+    #!/usr/bin/env zsh
+    export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
+    exec "$HOME/Apps/ODAFileConverter/ODAFileConverter.AppImage" "$@"
+    EOF
+  - chmod +x ~/.local/bin/ODAFileConverter
+  - zsh -n ~/.local/bin/ODAFileConverter
+  arquivos_criados_ou_alterados:
+  - caminho: ~/.local/bin/ODAFileConverter
+    permissoes: +x (script wrapper executável em Zsh)
+    conteudo: |
+      #!/usr/bin/env zsh
+      export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
+      exec "$HOME/Apps/ODAFileConverter/ODAFileConverter.AppImage" "$@"
+  validacao_terminal: 'Confirmado pelo usuário: ODAFileConverter passou a abrir normalmente pelo terminal Zsh sem o erro de plugin Qt Wayland.'
+- etapa: 6
+  descricao: Criação de ícone vetorial SVG personalizado no estilo Adwaita (paleta azul-marinho e laranja da Open Design Alliance) em ~/.local/share/icons/hicolor/scalable/apps/oda-file-converter.svg e atualização definitiva do lançador ~/.local/share/applications/oda-file-converter.desktop apontando para o wrapper corrigido e para o ícone SVG.
+  comandos_zsh:
+  - mkdir -p ~/.local/share/icons/hicolor/scalable/apps
+  - |-
+    cat <<'EOF' > ~/.local/share/icons/hicolor/scalable/apps/oda-file-converter.svg
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1B45B8"/>
+          <stop offset="100%" stop-color="#0E2469"/>
+        </linearGradient>
+      </defs>
+      <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)"/>
+      <rect x="8" y="92" width="112" height="28" rx="0" fill="#F25C05" clip-path="inset(0 round 0 0 26px 26px)"/>
+      <rect x="8" y="8" width="112" height="112" rx="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+      <text x="64" y="64" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="38" font-weight="800" letter-spacing="1">ODA</text>
+      <path d="M36 78 H88 M81 73 L89 78 L81 83" fill="none" stroke="#93C5FD" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="64" y="111" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="1.2">DWG · DXF</text>
+    </svg>
+    EOF
+  - |-
+    cat <<EOF > ~/.local/share/applications/oda-file-converter.desktop
+    [Desktop Entry]
+    Type=Application
+    Name=ODA File Converter
+    Comment=Conversor em lote entre DWG e DXF
+    Exec=$HOME/.local/bin/ODAFileConverter
+    Icon=$HOME/.local/share/icons/hicolor/scalable/apps/oda-file-converter.svg
+    Terminal=false
+    Categories=Graphics;Engineering;
+    EOF
+  - update-desktop-database ~/.local/share/applications
+  arquivos_criados_ou_alterados:
+  - caminho: ~/.local/share/icons/hicolor/scalable/apps/oda-file-converter.svg
+    permissoes: '0644'
+    conteudo: |
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1B45B8"/>
+            <stop offset="100%" stop-color="#0E2469"/>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)"/>
+        <rect x="8" y="92" width="112" height="28" rx="0" fill="#F25C05" clip-path="inset(0 round 0 0 26px 26px)"/>
+        <rect x="8" y="8" width="112" height="112" rx="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+        <text x="64" y="64" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="38" font-weight="800" letter-spacing="1">ODA</text>
+        <path d="M36 78 H88 M81 73 L89 78 L81 83" fill="none" stroke="#93C5FD" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="64" y="111" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="1.2">DWG · DXF</text>
+      </svg>
+  - caminho: ~/.local/share/applications/oda-file-converter.desktop
+    permissoes: 0644 (versão final ativa)
+    conteudo: |
+      [Desktop Entry]
+      Type=Application
+      Name=ODA File Converter
+      Comment=Conversor em lote entre DWG e DXF
+      Exec=/home/diego/.local/bin/ODAFileConverter
+      Icon=/home/diego/.local/share/icons/hicolor/scalable/apps/oda-file-converter.svg
+      Terminal=false
+      Categories=Graphics;Engineering;
+  validacao_terminal: 'Confirmado pelo usuário: update-desktop-database atualizado com êxito, lançador funcional e ícone vetorial personalizado exibido corretamente no GNOME.'
+incidentes_e_ajustes:
+- id: INC-01
+  problema: Risco de quebra de dependências e falha de execução ao utilizar o pacote .rpm oficial do ODA File Converter no Fedora 45.
+  diagnostico: A própria documentação da Open Design Alliance reconhece que o pacote .rpm acusa falsas dependências quebradas (exigindo forçar a instalação com --nodeps) e que versões recentes do Fedora não trazem mais a biblioteca legada libxcb-util.so.0, obrigando a criação de atalhos manuais em /usr/lib64.
+  solucao_aplicada: Seleção exclusiva do pacote oficial .AppImage (QT6, Linux x64, ODA SDK 27.12.0, Qt 6.9.3), armazenado de modo autocontido em ~/Apps/ODAFileConverter/ODAFileConverter.AppImage sem alterar bibliotecas do sistema operacional.
+  status_validacao: Validado no Fedora 45 (Kernel 7.3.11); o AppImage montou normalmente sem exigir instalação adicional de fuse/fuse-libs nem uso de --appimage-extract-and-run.
+- id: INC-02
+  problema: Campo Input Folder preenchido automaticamente com /sdcard ao abrir a interface gráfica do ODA File Converter.
+  diagnostico: Comportamento padrão residual da compilação multiplataforma da própria Open Design Alliance, sem indicar erro de instalação ou permissão no Linux.
+  solucao_aplicada: Selecionar diretórios reais do sistema de arquivos pelo botão de navegação ao lado de Input Folder e Output Folder na interface gráfica, ou passar caminhos absolutos/relativos explícitos pela linha de comando no Zsh.
+  status_validacao: Validado via captura de tela da interface gráfica do ODA File Converter (SDK 27.12.0, Qt 6.9.3, opção Audit marcada por padrão).
+- id: INC-03
+  problema: 'Erro qt.qpa.plugin: Could not find the Qt platform plugin "wayland" in "" ao invocar ODAFileConverter diretamente pelo terminal Zsh (inclusive em chamada CLI em lote).'
+  diagnostico: A versão inicial do lançador .desktop injetava env QT_QPA_PLATFORM=xcb, mas ~/.local/bin/ODAFileConverter era um link simbólico direto para o AppImage sem definição de QT_QPA_PLATFORM. Isso impediria o uso via terminal Zsh e quebraria chamadas automáticas futuras oriundas do FreeCAD e do Python (ezdxf.addons.odafc) em sessão GNOME Wayland.
+  solucao_aplicada: Remoção prévia obrigatória do link simbólico com rm -f ~/.local/bin/ODAFileConverter (evitando sobrescrever o binário AppImage alvo) e substituição por script wrapper executável em Zsh (#!/usr/bin/env zsh) que exporta QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}" e executa exec "$HOME/Apps/ODAFileConverter/ODAFileConverter.AppImage" "$@", auditado com zsh -n ~/.local/bin/ODAFileConverter.
+  status_validacao: 'Validado pelo usuário: ODAFileConverter passou a abrir normalmente pelo terminal Zsh sem erro de plugin Qt.'
+- id: INC-04
+  problema: Exibição de ícone genérico de engrenagens azuis para o ODA File Converter no lançador de aplicativos do GNOME.
+  diagnostico: O AppImage da ODA não fornece ícone vetorial integrado ao tema do GNOME e a primeira versão do arquivo ~/.local/share/applications/oda-file-converter.desktop não possuía a chave Icon=.
+  solucao_aplicada: Criação de ícone vetorial SVG personalizado no estilo Adwaita (paleta azul-marinho e laranja da Open Design Alliance com rótulos ODA e DWG · DXF) em ~/.local/share/icons/hicolor/scalable/apps/oda-file-converter.svg, atualização de ~/.local/share/applications/oda-file-converter.desktop apontando para o wrapper e para o ícone SVG, e execução de update-desktop-database ~/.local/share/applications.
+  status_validacao: 'Validado pelo usuário: ícone personalizado exibido corretamente no menu do GNOME.'
+- id: INC-05
+  problema: Necessidade de suprimir a revisão gramatical e ortográfica automática das mensagens do estudante durante o acompanhamento das aulas.
+  diagnostico: Solicitação explícita do usuário para não acionar automaticamente o bloco de revisão (revisao-portugues) nesta conversa, mantendo foco técnico contínuo nas etapas da trilha de Engenharia Civil e OpenBIM.
+  solucao_aplicada: Revisão automática das mensagens do usuário desativada nesta conversa, sendo acionada somente quando solicitada expressamente; preservou-se integralmente a redação das respostas no padrão ortográfico BR-1971.
+  status_validacao: Validado e em vigor.
+- id: INC-06
+  problema: Possível desalinhamento entre instruções de menus/comandos em português e a interface real dos aplicativos do estudante.
+  diagnostico: O usuário informou que todo o sistema operacional (Fedora 45) e todos os aplicativos instalados estão configurados em inglês americano (en-US).
+  solucao_aplicada: Diretriz permanente registrada para que todas as instruções operacionais de aplicativos a partir deste marco referenciem menus, caixas de diálogo, comandos e parâmetros pelos seus rótulos originais em inglês americano (en-US).
+  status_validacao: Validado e em vigor.
+- id: INC-07
+  problema: Falha por sobrecarga de saída na tentativa inicial de exportar simultaneamente dois blocos integrais (JSON e YAML) sem omissões sobre todo o histórico da conversa.
+  diagnostico: A combinação de duplicação literal completa em JSON e YAML no mesmo turno, cobertura exaustiva de todo o histórico da conversa e requisitos estritos de integridade sintática e ortografia BR-1971 excedeu o limite operacional de geração em resposta única.
+  solucao_aplicada: Particionamento sem perdas em dois turnos JSON balanceados de 4 chaves cada (guia_openbim_parte1.json e guia_openbim_parte2.json), adotando JSON como fonte única de verdade (Single Source of Truth) e disponibilizando script determinístico em Zsh + Python (uv run --with pyyaml python3) para fundir, validar a presença das 8 chaves obrigatórias e gerar guia_openbim_auditoria.json e guia_openbim_auditoria.yaml com blocos literais '|', além de opção de conversão YAML por turno no chat.
+  status_validacao: 'Em execução controlada: Parte 1 de 2 concluída e salva em guia_openbim_parte1.json; Parte 2 de 2 emitida neste turno.'
+projeto_piloto_e_cde:
+  identificador: PILOTO-RESIDENCIA-70M2
+  convencao_nomenclatura:
+    padrao_principal: PILOTO-[DISCIPLINA]-[CONTEUDO]-R[XX].[ext]
+    codigos_disciplina:
+    - ARQ
+    - EST
+    - HID
+    - ELE
+    - COORD
+    exemplos:
+    - PILOTO-ARQ-PlantaBaixa-R00.dxf
+    - PILOTO-ARQ-Base2D-R00.dxf
+    - ARQ_Base2D_R00.dxf
+    - ARQ_R00.ifc
+    - ARQ_R01.ifc
+    - ARQ_R02.ifc
+    - EST_R01.ifc
+    - EST_R02.ifc
+    - HID_R01.ifc
+    - HID_R02.ifc
+    - ELE_R01.ifc
+    - ELE_R02.ifc
+    - COORD_Clashes_R01.bcf
+    regra_controle_revisoes: Nunca apagar revisões antigas; mover toda revisão superada para 04_ARCHIVED a fim de preservar trilha imutável de auditoria segundo a ABNT NBR ISO 19650.
+  arvore_cde_iso_19650:
+    pasta_raiz: PILOTO-RESIDENCIA-70M2
+    referencia_normativa: ABNT NBR ISO 19650-1:2022 (Corr. 2:2025) e ABNT NBR ISO 19650-2:2022
+    diretorios:
+    - caminho: PILOTO-RESIDENCIA-70M2/00_DOCS_E_NORMAS
+      estado_cde: Documentação de referência e governança
+      finalidade: Anotações das normas ABNT vigentes, tabelas de referência, resumo do projeto e arquivos de auditoria consolidados (JSON/YAML).
+      subpastas: []
+    - caminho: PILOTO-RESIDENCIA-70M2/01_WIP
+      estado_cde: Work in Progress (Em Andamento)
+      finalidade: Arquivos autorais em edição ativa, separados rigorosamente por disciplina para impedir edição cruzada.
+      subpastas:
+      - caminho: PILOTO-RESIDENCIA-70M2/01_WIP/ARQ
+        finalidade: Arquivos autorais de Arquitetura (.dxf no CADCraft e ARQ.FCStd no FreeCAD).
+      - caminho: PILOTO-RESIDENCIA-70M2/01_WIP/EST
+        finalidade: Arquivos autorais de Estrutura (EST.FCStd no FreeCAD).
+      - caminho: PILOTO-RESIDENCIA-70M2/01_WIP/HID
+        finalidade: Arquivos autorais de Instalações Hidrossanitárias (HID.FCStd no FreeCAD).
+      - caminho: PILOTO-RESIDENCIA-70M2/01_WIP/ELE
+        finalidade: Arquivos autorais de Instalações Elétricas (ELE.FCStd no FreeCAD ou arquivo autoral no Bonsai).
+    - caminho: PILOTO-RESIDENCIA-70M2/02_SHARED
+      estado_cde: Shared (Compartilhado)
+      finalidade: 'Arquivos revisados e verificados quanto à garantia da qualidade, prontos para troca entre ferramentas ou disciplinas (ex.: PILOTO-ARQ-Base2D-R00.dxf, modelos .ifc compartilhados e pacotes .bcf de coordenação).'
+      subpastas: []
+    - caminho: PILOTO-RESIDENCIA-70M2/03_PUBLISHED
+      estado_cde: Published (Publicado)
+      finalidade: 'Entregáveis finais aprovados: pranchas em PDF vetorial, planilhas SINAPI (.csv/.xlsx), relatórios IDS (.html/.sqlite/.json) e dossiê de portfólio.'
+      subpastas: []
+    - caminho: PILOTO-RESIDENCIA-70M2/04_ARCHIVED
+      estado_cde: Archived (Arquivado)
+      finalidade: Revisões antigas superadas (nunca apagar revisões; mover para este diretório para manter histórico de auditoria).
+      subpastas: []
+    - caminho: PILOTO-RESIDENCIA-70M2/05_TEMPLATES_E_SCRIPTS
+      estado_cde: Suporte técnico e automação
+      finalidade: Templates .dxf (CADCraft), templates .svg (FreeCAD TechDraw e Bonsai), folhas de estilo CSS, especificações .ids e scripts Python (IfcOpenShell, IfcTester, IfcClash e extração SINAPI).
+      subpastas: []
+  especificacao_arquitetonica_e_estrutural:
+    tipologia: Residência unifamiliar térrea compacta, realista e estruturalmente modulada (2 quartos, sala de estar/jantar, cozinha, banheiro social, hall de circulação e área de serviço), sem escada interna na Fase 1 (com exercício opcional da ferramenta Stair do FreeCAD 26.3 para acesso frontal ou estudo futuro de sobrado).
+    unidade_desenho_2d_cadcraft: Metros (m) no Model Space (padrão consolidado em projetos civis e arquitetônicos no Brasil; conversão controlada para o FreeCAD na Fase 2 sem perda de precisão).
+    lote_e_indices_urbanisticos:
+      lote_dimensoes_m: 10,00 x 20,00
+      lote_area_m2: 200.0
+      topografia: Plana
+      projecao_construida_m: 7,00 x 10,00
+      area_construida_m2: 70.0
+      recuo_frontal_m: 5.0
+      recuo_fundos_m: 5.0
+      recuo_lateral_esquerdo_m: 1.5
+      recuo_lateral_direito_m: 1.5
+      taxa_ocupacao_TO_percentual: 35.0
+      coeficiente_aproveitamento_CA: 0.35
+      taxa_permeabilidade_TP_percentual: 27.5
+      area_gramada_permeavel_m2: 55.0
+    coordenadas_oficiais_e_malha_base:
+      origem_oficial: (0,00 ; 0,00) no canto inferior esquerdo externo da projeção da casa, com a frente voltada para baixo e eixo Y crescendo em direção aos fundos (tolerância de alinhamento multidisciplinar <= 1 mm).
+      projecao_externa_casa_m:
+        canto_inferior_esquerdo:
+        - 0.0
+        - 0.0
+        canto_superior_direito:
+        - 7.0
+        - 10.0
+      limites_lote_m:
+        canto_inferior_esquerdo:
+        - -1.5
+        - -5.0
+        canto_superior_direito:
+        - 8.5
+        - 15.0
+      eixos_verticais_X_m:
+      - eixo: A
+        coordenada_x_m: 0.075
+        vao_ate_proximo_m: 3.6
+      - eixo: B
+        coordenada_x_m: 3.675
+        vao_ate_proximo_m: 3.25
+      - eixo: C
+        coordenada_x_m: 6.925
+        vao_ate_proximo_m: null
+      eixos_horizontais_Y_m:
+      - eixo: '1'
+        coordenada_y_m: 0.075
+        vao_ate_proximo_m: 4.15
+      - eixo: '2'
+        coordenada_y_m: 4.225
+        vao_ate_proximo_m: 2.15
+      - eixo: '3'
+        coordenada_y_m: 6.375
+        vao_ate_proximo_m: 3.55
+      - eixo: '4'
+        coordenada_y_m: 9.925
+        vao_ate_proximo_m: null
+      alvenarias:
+        espessura_acabada_cm: 15.0
+        composicao_camadas: Bloco cerâmico de 11,5 cm + duas camadas de revestimento argamassado de 1,75 cm.
+        lancamento_cadcraft: Aplicar OFFSET de 0,075 m para cada lado dos eixos principais na camada ARQ-PAREDE-CORTE.
+        divisoria_banheiro_hall: Inserida na faixa intermediária entre os Eixos 2 e 3, de x = 2,35 m até x = 2,50 m, definindo 2,20 m livres para o Banheiro Social e 1,10 m livres para o Hall de Circulação.
+        pe_direito_livre_sob_laje_m: 2.8
+        altura_alvenaria_sob_vigas_superiores_m: 2.45
+      niveis_referencia_m:
+        apoio_sapatas: -1.0
+        piso_terreo: 0.0
+        corte_planta_baixa: 1.5
+        topo_laje_cobertura: 2.9
+    concepcao_estrutural:
+      classe_concreto: C25 (fck = 25 MPa)
+      classe_agressividade_ambiental: CAA II (ambiente urbano moderado)
+      vigas_de_transicao: 0
+      pilares:
+        quantidade: 12
+        identificacao: P1 a P12 (um pilar em cada cruzamento da malha ortogonal A–C x 1–4)
+        secao_referencia_principal_cm: 14 x 30
+        area_secao_principal_cm2: 420
+        observacao_normativa_principal: Embutida na parede de 15 cm; atende Ac >= 360 cm², exigindo aplicação do coeficiente adicional gama_n na verificação estrutural conforme ABNT NBR 6118:2026 por ter dimensão menor entre 14 e 19 cm.
+        secao_estudo_comparativo_cm: 19 x 19
+        area_secao_comparativa_cm2: 361
+        observacao_estudo_comparativo: Dispensa coeficiente adicional gama_n, gerando ressalto arquitetônico controlado de 4 cm em relação à alvenaria de 15 cm.
+        cobrimento_nominal_mm: 30
+      fundacoes:
+        sapatas_rasas_quantidade: 12
+        sapatas_dimensoes_cm: 80 x 80 x 30
+        cota_apoio_m: -1.0
+        lastro: Concreto magro sob sapatas
+        vigas_baldrames_secao_cm: 15 x 35
+        cobrimento_contato_solo_mm: 30
+      vigas_superiores:
+        identificacao: V1 a V7
+        secao_cm: 14 x 35
+        cobrimento_nominal_mm: 30
+      laje:
+        identificacao: L1 a L6
+        tipo: Laje maciça de concreto armado
+        espessura_cm: 10.0
+        cobrimento_nominal_mm: 25
+        observacao_banheiro: Analisar rebaixo ou passagem hidráulica compatibilizada na região do banheiro.
+    ambientes_e_cargas_nbr_5410:
+    - ambiente: Sala de Estar/Jantar
+      faixa_eixos: Faixa frontal (entre Eixos 1 e 2, à esquerda)
+      dimensoes_livres_m: 3,45 x 4,00
+      area_util_m2: 13.8
+      perimetro_m: 14.9
+      janela_dimensoes_m: 2,00 x 1,30
+      janela_area_m2: 2.6
+      iluminacao_minima_requerida: '>= 2,30 m² (1/6 — OK)'
+      nbr_5410_iluminacao_VA: 160
+      nbr_5410_tugs_quantidade: 3
+      nbr_5410_tugs_potencia_VA: 300
+      nbr_5410_tue: null
+    - ambiente: Cozinha
+      faixa_eixos: Faixa frontal (entre Eixos 1 e 2, à direita)
+      dimensoes_livres_m: 3,10 x 4,00
+      area_util_m2: 12.4
+      perimetro_m: 14.2
+      janela_dimensoes_m: 1,50 x 1,10
+      janela_area_m2: 1.65
+      iluminacao_minima_requerida: '>= 1,55 m² (1/8 — OK)'
+      nbr_5410_iluminacao_VA: 160
+      nbr_5410_tugs_quantidade: 5
+      nbr_5410_tugs_potencia_VA: 2000
+      nbr_5410_tue: null
+    - ambiente: Área de Serviço
+      faixa_eixos: Faixa intermediária (entre Eixos 2 e 3, à direita, compartilhando a parede hidráulica do Eixo 2 com a Cozinha)
+      dimensoes_livres_m: 3,10 x 2,00
+      area_util_m2: 6.2
+      perimetro_m: 10.2
+      janela_dimensoes_m: 1,20 x 1,00
+      janela_area_m2: 1.2
+      iluminacao_minima_requerida: '>= 0,78 m² (1/8 — OK)'
+      nbr_5410_iluminacao_VA: 100
+      nbr_5410_tugs_quantidade: 3
+      nbr_5410_tugs_potencia_VA: 1800
+      nbr_5410_tue: null
+    - ambiente: Banheiro Social
+      faixa_eixos: Faixa intermediária (entre Eixos 2 e 3, na extrema esquerda; comporta círculo de giro Ø 1,50 m da ABNT NBR 9050:2020)
+      dimensoes_livres_m: 2,20 x 2,00
+      area_util_m2: 4.4
+      perimetro_m: 8.4
+      janela_dimensoes_m: 0,80 x 0,80
+      janela_area_m2: 0.64
+      iluminacao_minima_requerida: '>= 0,55 m² (1/8 — OK)'
+      nbr_5410_iluminacao_VA: 100
+      nbr_5410_tugs_quantidade: 1
+      nbr_5410_tugs_potencia_VA: 600
+      nbr_5410_tue: 5.500 W (Chuveiro)
+    - ambiente: Circulação / Hall
+      faixa_eixos: Faixa intermediária (entre Eixos 2 e 3, ao centro-esquerda; largura 1,10 m >= 0,90 m, conectando sala, banheiro e quartos com portas >= 0,80 m livres)
+      dimensoes_livres_m: 1,10 x 2,00
+      area_util_m2: 2.2
+      perimetro_m: 6.2
+      janela_dimensoes_m: null
+      janela_area_m2: 0.0
+      iluminacao_minima_requerida: Não aplicável
+      nbr_5410_iluminacao_VA: 100
+      nbr_5410_tugs_quantidade: 1
+      nbr_5410_tugs_potencia_VA: 100
+      nbr_5410_tue: null
+    - ambiente: Quarto 1 (Casal)
+      faixa_eixos: Faixa dos fundos (entre Eixos 3 e 4, à esquerda)
+      dimensoes_livres_m: 3,45 x 3,40
+      area_util_m2: 11.73
+      perimetro_m: 13.7
+      janela_dimensoes_m: 1,50 x 1,40
+      janela_area_m2: 2.1
+      iluminacao_minima_requerida: '>= 1,96 m² (1/6 — OK)'
+      nbr_5410_iluminacao_VA: 160
+      nbr_5410_tugs_quantidade: 3
+      nbr_5410_tugs_potencia_VA: 300
+      nbr_5410_tue: null
+    - ambiente: Quarto 2 (Solteiro)
+      faixa_eixos: Faixa dos fundos (entre Eixos 3 e 4, à direita)
+      dimensoes_livres_m: 3,10 x 3,40
+      area_util_m2: 10.54
+      perimetro_m: 13.0
+      janela_dimensoes_m: 1,50 x 1,30
+      janela_area_m2: 1.95
+      iluminacao_minima_requerida: '>= 1,76 m² (1/6 — OK)'
+      nbr_5410_iluminacao_VA: 160
+      nbr_5410_tugs_quantidade: 3
+      nbr_5410_tugs_potencia_VA: 300
+      nbr_5410_tue: null
+    totais_referencia_ambientes:
+      dimensoes_externas_m: 7,00 x 10,00
+      area_util_interna_total_m2: 61.27
+      area_ocupada_paredes_m2: 8.73
+      area_construida_total_m2: 70.0
+      area_janelas_total_m2: 10.14
+      area_portas_e_passagens_m2: 14.7
+      area_total_vaos_m2: 24.84
+      conformidade_iluminacao_natural: 100% conforme
+      nbr_5410_iluminacao_total_VA: 940
+      nbr_5410_tugs_total_pontos: 19
+      nbr_5410_tugs_total_VA: 5400
+      nbr_5410_tue_total_W: 5500
+    metas_numericas_referencia_fase_4:
+      alvenaria_bruta_GrossSideArea_m2: 141.85
+      vaos_descontados_m2: 24.84
+      detalhamento_vaos_m2:
+        janelas_m2: 10.14
+        portas_e_passagens_m2: 14.7
+      alvenaria_liquida_SINAPI_NetSideArea_m2: 117.01
+      superestimativa_sem_desconto_vaos_percentual: 21.2
+      concreto_armado_total_m3: 15.27
+      parcelas_concreto_armado_m3:
+        sapatas: 2.3
+        vigas_baldrames: 2.73
+        pilares: 1.41
+        vigas_superiores: 2.55
+        laje_liquida_descontando_sobreposicao_vigas: 6.27
+  template_camadas_cadcraft_nbr_16861:
+    normas_aplicaveis:
+    - ABNT NBR 16861:2020
+    - ABNT NBR 6492:2021
+    - ABNT NBR 16752:2020
+    regra_atributos: Todos os atributos (cor, tipo de linha e espessura) devem permanecer rigorosamente em ByLayer; jamais desenhar elementos construtivos na camada 0.
+    camadas:
+    - nome: ARQ-PAREDE-CORTE
+      uso: Alvenarias seccionadas em planta e cortes
+      tipo_linha: Contínua
+      espessura_mm: 0.5
+      atributo: ByLayer
+    - nome: ARQ-ESQUADRIA
+      uso: Portas, janelas, batentes e folhas
+      tipo_linha: Contínua
+      espessura_mm: 0.25
+      atributo: ByLayer
+    - nome: ARQ-VISTA
+      uso: Elementos em vista, pisos, bancadas e mobiliário fixo
+      tipo_linha: Contínua
+      espessura_mm: 0.25
+      atributo: ByLayer
+    - nome: ARQ-HACHURA
+      uso: Hachuras de pisos molhados e preenchimentos
+      tipo_linha: Contínua
+      espessura_mm: 0.13
+      atributo: ByLayer
+    - nome: ARQ-PROJECAO
+      uso: Projeção de cobertura, vigas e elementos acima do corte
+      tipo_linha: Tracejada
+      espessura_mm: 0.18
+      atributo: ByLayer
+    - nome: ARQ-EIXO
+      uso: Eixos estruturais (A–C e 1–4)
+      tipo_linha: Traço-ponto
+      espessura_mm: 0.13
+      atributo: ByLayer
+    - nome: ARQ-COTA
+      uso: Linhas de cota, chamadas e níveis
+      tipo_linha: Contínua
+      espessura_mm: 0.13
+      atributo: ByLayer
+    - nome: ARQ-TEXTO
+      uso: Nomes de ambientes, áreas e especificações
+      tipo_linha: Contínua
+      espessura_mm: 0.18
+      atributo: ByLayer
+    - nome: ARQ-TERRENO
+      uso: Divisas do lote e linhas de recuo
+      tipo_linha: Contínua / Tracejada
+      espessura_mm: 0.35
+      atributo: ByLayer
+    - nome: ARQ-PRANCHA
+      uso: Margens, quadro e legenda (NBR 16752)
+      tipo_linha: Contínua
+      espessura_mm: 0.7
+      atributo: ByLayer
+  regras_fluxo_openbim_e_ponte_mercado:
+    principio_freecad_vs_bonsai:
+      regra_ouro: Nunca realizar edição geométrica circular entre FreeCAD e Bonsai; respeitar a regra da fonte única de verdade (Single Source of Truth) com um único arquivo autoral editável por disciplina.
+      fluxo_hibrido_recomendado_transicao: Modelar a geometria paramétrica em .FCStd nativo no FreeCAD 26.3 (evitando o modo NativeIFC ainda em amadurecimento nos primeiros projetos), exportar .ifc limpo ao fechar cada revisão e usar o Bonsai 0.9.0 para curadoria semântica, NBR 15965, Psets, Qto_*, federação, IfcClash, BCF e quantitativos; correções geométricas voltam sempre ao .FCStd autoral com reaplicação automatizada de metadados por script Python ou IfcPatch.
+      fluxo_nativeifc_avancado: Após consolidar o domínio do esquema IFC, conduzir modelagem arquitetônica e coordenação diretamente em IFC nativo no Bonsai Studio, reservando o FreeCAD 26.3 para detalhamentos paramétricos especializados (como armaduras no Reinforcement WB) e o CADCraft para detalhes 2D avulsos.
+    pipeline_troca_arquivos:
+    - '1. Base 2D Normalizada (CADCraft -> DXF 2018 / PDF): escala 1:1, origem (0,0,0), ByLayer, AUDIT, OVERKILL, PDF vetorial monocromático e ARQ_Base2D_R00.dxf (usando ODA File Converter para converter .dwg externos antes de abrir).'
+    - '2. Autoria Paramétrica 3D por Disciplina (FreeCAD 26.3 -> IFC 4): importar ARQ_Base2D_R00.dxf travado na origem; criar ARQ.FCStd, EST.FCStd, HID.FCStd e ELE.FCStd independentes em Site -> Building -> Storey; verificar Manage IFC Elements, Manage IFC Quantities e BIM Preflight Checks; exportar ARQ_R00.ifc, EST_R00.ifc, HID_R00.ifc e ELE_R00.ifc.'
+    - '3. Curadoria Semântica e Classificação (IFC 4 -> Bonsai 0.9.0 Studio): aplicar tabelas 3E/3R da ABNT NBR 15965-5:2022 via IfcClassification, preencher Psets (NBR 15575 / NBR 6118), configurar IfcMapConversion + SIRGAS 2000 e validar/recalcular Qto_*BaseQuantities, consolidando R01.ifc.'
+    - '4. Federação, Clash Detection e Ciclo BCF (Bonsai Studio + Bonsai Viewer <-> Disciplinas): federar R01.ifc no Bonsai Viewer (.ifcfed) e executar IfcClash filtrado; empacotar interferências em COORD_Clashes_R01.bcf; corrigir exclusivamente no arquivo autoral da disciplina responsável e gerar R02.ifc.'
+    - '5. Documentação 2D, Auditoria IDS e Orçamentação SINAPI (TechDraw / Bonsai SVG + Python): emitir pranchas PDF vetoriais, auditar R02.ifc com Python + IfcTester (IDS -> HTML/SQLite) e extrair planilhas .csv/.xlsx rastreáveis por GlobalId segundo Cadernos Técnicos SINAPI.'
+    seis_travas_contra_perda_ifc:
+    - '1. Hierarquia espacial completa: nenhum objeto solto na raiz do .FCStd; organizar todos os elementos em Site -> Building -> BuildingStorey correspondendo a IfcSite, IfcBuilding e IfcBuildingStorey.'
+    - '2. Tipagem semântica rigorosa: revisar Manage IFC Elements antes da exportação para zerar IfcBuildingElementProxy e assegurar classes exatas (IfcWall, IfcSlab, IfcColumn, IfcBeam, IfcFooting, IfcWindow, IfcDoor, IfcStair, IfcPipeSegment).'
+    - '3. Quantidades explícitas habilitadas: ativar Manage IFC Quantities no FreeCAD ou recalcular sistematicamente no Bonsai para gravar Qto_*BaseQuantities, distinguindo sempre grandezas Gross (brutas) e Net (líquidas).'
+    - '4. Sólidos fechados (manifold): executar BIM Preflight Checks e Select Non-Manifold Meshes no FreeCAD para eliminar malhas abertas ou booleanas degeneradas que geram volumes zerados e falsos positivos no IfcClash.'
+    - '5. Origem única e georreferenciamento controlado: manter origem local (0,0,0) idêntica e próxima à edificação em todas as disciplinas (tolerância <= 1 mm) e declarar coordenadas reais (SIRGAS 2000 / UTM) via IfcMapConversion e IfcProjectedCRS no Bonsai.'
+    - '6. Reaplicação automatizada de metadados: manter script Python de enriquecimento ou receita IfcPatch para reinjetar automaticamente códigos ABNT NBR 15965 e propriedades ABNT NBR 15575 após reexportações de .FCStd para .ifc.'
+    interoperabilidade_dia_a_dia_autocad_revit:
+      intercambio_2d: 'Escala 1:1, atributos ByLayer, fontes TrueType padrão (Arial ou Liberation Sans em vez de .shx), OVERKILL e AUDIT; enviar DXF 2018 (ou DWG via ODA File Converter) sempre acompanhado de PDF vetorial monocromático conferido; ao importar PDF vetorial sem arquivo CAD, medir vão conhecido com DIST (ex.: porta de 800 mm) e reescalar por referência com SCALE.'
+      alinhamento_espacial_ifc_revit: Congelar ponto zero contratual no BEP com tolerância <= 1 mm e unidades padronizadas; controlar as três origens do Revit (Internal Origin, Project Base Point e Survey Point) e a diferença entre Project North e True North, usando IfcMapConversion + IfcProjectedCRS (SIRGAS 2000 / zona UTM) em IFC 4.
+      configuracao_lado_revit: Ao enviar .ifc do FreeCAD/Bonsai a equipe Revit, recomendar Link IFC (jamais Open IFC); ao receber .ifc exportado do Revit, solicitar IFC4 Reference View (ou IFC2x3 Coordination View 2.0), base em Shared Coordinates, Export IFC common property sets, Export base quantities e Export user defined property sets ativados e mapeamento IfcExportAs.
+      rastreabilidade_bcf_e_planilhas: Trocar revisões por arquivos .bcf (2.1 ou 3.0) compatíveis com BIMcollab Zoom e plugins BCF para Revit e Navisworks vinculados ao GlobalId; entregar planilhas .xlsx/.ods com aba de memória de cálculo vinculada ao GlobalId de cada elemento.
+    tabela_equivalencia_conceitual:
+    - conceito: Camadas e Espessuras de Traço
+      cadcraft: LAYER (LA), ByLayer, Lineweight e estilo monochrome.ctb
+      freecad_26_3: Manage Layers + estilos visuais no TechDraw
+      bonsai_0_9_0: IfcPresentationLayerAssignment + folha de estilo CSS em desenhos SVG
+      autocad_revit: 'AutoCAD: Layer Properties Manager + .ctb / Revit: Object Styles e Line Weights'
+    - conceito: Família / Tipo Reutilizável
+      cadcraft: BLOCK (B) com atributos / INSERT (I)
+      freecad_26_3: Objeto base + App::Link / BIM Window com LinkGroup
+      bonsai_0_9_0: 'IfcElementType (ex.: IfcWallType, IfcDoorType, IfcColumnType)'
+      autocad_revit: 'Revit: Family & Type (System Families para paredes/lajes; Loadable Families .rfa para esquadrias)'
+    - conceito: Instância / Ocorrência
+      cadcraft: Inserção de Bloco (INSERT)
+      freecad_26_3: Objeto individual na árvore (Wall, Structure, Window)
+      bonsai_0_9_0: IfcElement vinculado ao tipo (IfcRelDefinesByType)
+      autocad_revit: 'Revit: Instance (elemento inserido no modelo com Instance Parameters)'
+    - conceito: Níveis / Pavimentos
+      cadcraft: Linhas de referência em corte 2D
+      freecad_26_3: BuildingPart como Floor (IfcBuildingStorey)
+      bonsai_0_9_0: IfcBuildingStorey na hierarquia espacial
+      autocad_revit: 'Revit: Levels (com flag Building Story para exportação IFC única por pavimento)'
+    - conceito: Eixos Estruturais
+      cadcraft: Linhas traço-ponto em camada de eixos
+      freecad_26_3: Axis / Axis System na bancada BIM
+      bonsai_0_9_0: IfcGrid e IfcGridAxis com rótulos 3D
+      autocad_revit: 'Revit: Grids (Eixos)'
+    - conceito: Plantas, Cortes e Elevações
+      cadcraft: Desenho 2D independente em Model Space
+      freecad_26_3: Section Plane -> Section Cut / Shape2DView -> TechDraw Page
+      bonsai_0_9_0: Câmeras (Plan, Section, Elevation) + IfcAnnotation -> SVG -> PDF
+      autocad_revit: 'Revit: Floor Plans, Sections e Elevations (View Range e Crop Region)'
+    - conceito: Pranchas e Carimbos
+      cadcraft: Paper Space (Layouts) + Floating Viewports + Bloco de Carimbo
+      freecad_26_3: TechDraw Page com template .svg (NBR 16752)
+      bonsai_0_9_0: Sheets (IfcDocumentInformation) reunindo vistas SVG + legenda
+      autocad_revit: 'AutoCAD: Layouts + MVIEW / Revit: Sheets + Titleblocks'
+    - conceito: Parâmetros e Propriedades
+      cadcraft: Atributos de Bloco (ATTDEF)
+      freecad_26_3: Manage IFC Properties / propriedades paramétricas FreeCAD
+      bonsai_0_9_0: Property Sets (Pset_*Common e customizados) + IfcClassification
+      autocad_revit: 'Revit: Shared Parameters, Project Parameters e Classification Manager'
+    - conceito: Tabelas de Quantitativos
+      cadcraft: TABLE manual
+      freecad_26_3: BIM_Report (consultas SQL -> Spreadsheet) e Schedule
+      bonsai_0_9_0: Qto_*BaseQuantities + IfcCSV / Cost Schedule (Ifc5D)
+      autocad_revit: 'Revit: Schedules / Quantities (Tabelas de Quantitativos)'
+    - conceito: Vínculos / Federação
+      cadcraft: XREF (referência externa 2D)
+      freecad_26_3: App::Link entre arquivos .FCStd ou importação de referência
+      bonsai_0_9_0: Linked IFC Models (Bonsai Studio) ou sessão federada .ifcfed (Bonsai Viewer)
+      autocad_revit: 'Revit: Link Revit / Link IFC / Navisworks: Append Models'
+    - conceito: Filtros e Sobreposições
+      cadcraft: Isolamento/congelamento por camada (LAYISO, VPLAYER)
+      freecad_26_3: Seleção por propriedades ou filtros SQL no BIM_Report
+      bonsai_0_9_0: Selector Syntax (IfcWall, Pset_WallCommon.IsExternal=TRUE) + coloração por propriedade no Viewer
+      autocad_revit: 'Revit: View Filters (Visibility/Graphics VG)'
+    - conceito: Compatibilização / Issues
+      cadcraft: Sobreposição visual 2D de camadas
+      freecad_26_3: Sobreposição visual ou verificação booleana via Python
+      bonsai_0_9_0: IfcClash (motor FCL com filtros por grupo) + gestão nativa BCF
+      autocad_revit: 'Revit: Interference Check / Navisworks: Clash Detective + plugins BCF'
+    criterios_posicionamento_e_portfolio:
+      blocos_curriculo_linkedin:
+      - Metodologia BIM e Normas Brasileiras (ABNT NBR ISO 19650-1 a 6, IFC 4/4.3, BCF, IDS, ABNT NBR 15965 e normas técnicas atualizadas 2020–2026).
+      - Modelagem Paramétrica 3D e Coordenação OpenBIM (FreeCAD 26.3 BIM/TechDraw e Bonsai 0.9.0/IfcOpenShell — domínio de tipos, níveis, vínculos, filtros e quantitativos diretamente transferíveis ao Revit).
+      - Desenho Técnico 2D Normalizado (CADCraft / DXF-DWG e pranchas conforme NBR 16752:2020, NBR 6492:2021 e NBR 17068:2022).
+      - Automação BIM e Orçamentação em Python (IfcOpenShell, IfcTester, IfcClash e planilhas rastreáveis segundo Cadernos Técnicos SINAPI).
+      postura_entrevistas: Comunicar com transparência que não se exagera proficiência em Revit, explicando que o projeto residencial multidisciplinar completo foi desenvolvido em Linux de 8 GB de RAM com OpenBIM + Python e destacando a rápida adaptação à interface do Revit pela equivalência estrutural dos conceitos.
+      entregaveis_portfolio:
+      - Repositório público no GitHub com README.md técnico, imagens limpas, arquitetura do fluxo, scripts Python comentados, arquivo .ids e resumo .bcf.
+      - Dossiê de portfólio em PDF (6 a 8 páginas, até 10 MB) contendo pranchas vetoriais (Arquitetura, Fôrmas Estruturais e Instalações), capturas nítidas do modelo federado, estudo de caso de conflito detectado e resolvido via BCF (antes e depois), tabela-resumo de quantitativos SINAPI evidenciando o desconto integral de vãos e captura do relatório HTML de auditoria IDS com 100% de aprovação.
+plano_autoestudo_16_semanas:
+  metodologia_conducao:
+    formato: Escritório-escola orientado a entregáveis semanais, consulta normativa aplicada e conferência de bancada por checklist.
+    regra_ferramentas: Uma ferramenta principal por fase (não instalar FreeCAD, Bonsai nem bibliotecas Python durante a Fase 1).
+    ritmo_semanal: 8 a 10 horas por semana (média de 9 h/semana, totalizando 144 horas em 16 semanas), distribuídas em 3 blocos de 3 horas ou 4 blocos de 2 h a 2h30.
+    proporcao_estudo: 20% consulta aos critérios normativos da semana e 80% execução prática em projeto.
+    dinamica_aulas:
+    - 1. Briefing técnico no início da semana com medidas exatas, requisitos normativos e armadilhas comuns.
+    - 2. Execução prática pelo estudante com suporte pontual para comandos, detalhes construtivos ou critérios de norma.
+    - 3. Conferência de bancada ao fim da semana com verificação pelo checklist da fase antes de liberar a etapa seguinte.
+  fases:
+  - fase: 1
+    titulo: Revisão 2D e Normalização Gráfica no CADCraft
+    periodo: Semanas 1 a 3
+    carga_horaria_total_estimada: 27 horas (~9 h/semana)
+    objetivo_geral: Reativar o domínio de linha de comando herdado do AutoCAD e atualizar rigorosamente a representação gráfica 2D às normas ABNT vigentes (NBR 16752:2020, NBR 16861:2020, NBR 17006:2021, NBR 17067:2022, NBR 17068:2022 e NBR 6492:2021).
+    semanas:
+    - semana: 1
+      fase: 1
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - CADCraft v0.22.1 (Flatpak, en-US)
+      - ODA File Converter (SDK 27.12.0, AppImage + wrapper Zsh)
+      objetivos_e_atividades:
+      - Instalar e validar CADCraft v0.22.1 e ODA File Converter no Fedora 45 (concluído).
+      - Estruturar a pasta-mãe PILOTO-RESIDENCIA-70M2 como CDE local simplificado (ABNT NBR ISO 19650).
+      - Configurar unidades em metros (m) no Model Space (padrão único) e montar template .dxf com as 10 camadas ByLayer (ARQ-PAREDE-CORTE 0,50 mm, ARQ-ESQUADRIA 0,25 mm, ARQ-VISTA 0,25 mm, ARQ-HACHURA 0,13 mm, ARQ-PROJECAO 0,18 mm, ARQ-EIXO 0,13 mm, ARQ-COTA 0,13 mm, ARQ-TEXTO 0,18 mm, ARQ-TERRENO 0,35 mm e ARQ-PRANCHA 0,70 mm).
+      - 'Traçar a malha-base ancorada na origem (0,00 ; 0,00): projeção externa da casa de (0,00 ; 0,00) a (7,00 ; 10,00), limites do lote 10,00 x 20,00 m de (-1,50 ; -5,00) a (8,50 ; 15,00), recuos de 5,00 m e 1,50 m e eixos estruturais A (0,075), B (3,675), C (6,925) e 1 (0,075), 2 (4,225), 3 (6,375), 4 (9,925).'
+      - Lançar paredes externas e internas de 15 cm com RECTANG, PLINE, OFFSET (0,075 m para cada lado dos eixos) e TRIM, inserindo a parede divisória entre Banheiro (2,20 m livres) e Hall (1,10 m livres) em x = 2,35 a 2,50 m entre os Eixos 2 e 3.
+      foco_normativo:
+      - ABNT NBR 16861:2020 (larguras e tipos de linha)
+      - 'ABNT NBR 6492:2021 (proporção 1 : 1/2 : 1/4)'
+      - ABNT NBR ISO 19650-1:2022 (CDE local e nomenclatura)
+      entregaveis:
+      - Árvore de diretórios PILOTO-RESIDENCIA-70M2
+      - Template .dxf com 10 camadas ByLayer
+      - Esqueleto geométrico 2D (lote, recuos, eixos A–C / 1–4 e alvenarias de 15 cm) em 01_WIP/ARQ
+    - semana: 2
+      fase: 1
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - CADCraft v0.22.1
+      objetivos_e_atividades:
+      - Criar blocos reutilizáveis (BLOCK / INSERT) para portas (vão livre 0,80–0,90 m), janelas conforme tabela do projeto-piloto, peças fixas de áreas molhadas e círculo de giro Ø 1,50 m no banheiro.
+      - Aplicar hachuras de pisos molhados e preenchimentos na camada dedicada ARQ-HACHURA.
+      - Traçar dois cortes ortogonais (Corte AA passando por banheiro/hall/área de serviço e Corte BB passando por sala/cozinha/quartos) e a fachada frontal.
+      - Montar o quadro de esquadrias utilizando TABLE.
+      foco_normativo:
+      - ABNT NBR 17006:2021 (1.º diedro)
+      - ABNT NBR 17067:2022 (cortes e hachuras)
+      - ABNT NBR 9050:2020 (Corr. 2021 — vãos livres e círculo de giro Ø 1,50 m)
+      entregaveis:
+      - Biblioteca básica de blocos 2D no template
+      - Planta baixa com esquadrias e hachuras, Corte AA, Corte BB, Fachada frontal e Quadro de Esquadrias
+    - semana: 3
+      fase: 1
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - CADCraft v0.22.1
+      - ODA File Converter
+      objetivos_e_atividades:
+      - Cotar planta baixa, implantação e cortes (apenas cotas verticais e níveis nos cortes; linhas de chamada parando de 2 a 3 mm dos elementos; cifras de 2,5 mm; fonte TrueType sem serifa e sem itálico).
+      - Montar prancha dobrável A1 ou A2 em Paper Space com viewports escalados em 1:50 (planta, cortes e fachada) e 1:100 (implantação), margens 20 mm (esquerda) / 10 mm (demais) e legenda de 180 mm no canto inferior direito.
+      - Executar AUDIT e OVERKILL, plotar PDF vetorial monocromático e exportar ARQ_Base2D_R00.dxf (ou PILOTO-ARQ-Base2D-R00.dxf) limpo para a Fase 2.
+      foco_normativo:
+      - ABNT NBR 16752:2020 (folha, margens 20/10 mm, legenda 180 mm e dobramento)
+      - ABNT NBR 17068:2022 (cotagem e níveis)
+      - ABNT NBR 6492:2021 (documentação arquitetônica)
+      entregaveis:
+      - Prancha arquitetônica 2D em PDF vetorial monocromático em 03_PUBLISHED
+      - Base limpa ARQ_Base2D_R00.dxf em 02_SHARED pronta para importação no FreeCAD
+    checklist_validacao:
+    - Todas as entidades estão em camadas nominais com atributos ByLayer (nenhuma geometria construtiva abandonada na camada 0).
+    - Planta baixa, 2 cortes, fachada frontal, planta de implantação e quadro de esquadrias constam na prancha em viewports escalados (1:50 e 1:100).
+    - 'Prancha aderente à ABNT NBR 16752:2020: margem esquerda de 20 mm, demais margens de 10 mm, linha do quadro correta e legenda de 180 mm no canto inferior direito com campos obrigatórios preenchidos.'
+    - Cotas sem duplicação, fonte TrueType sem serifa/sem itálico e apenas cotas verticais e níveis nos cortes (ABNT NBR 6492:2021 e ABNT NBR 17068:2022).
+    - PDF vetorial conferido em zoom de 400% sem sobreposição de textos ou espessuras ilegíveis, e arquivo ARQ_Base2D_R00.dxf salvo com origem (0,0) coerente e sem erros no AUDIT.
+  - fase: 2
+    titulo: Modelagem Arquitetônica 3D, Classificação e Documentação
+    periodo: Semanas 4 a 7
+    carga_horaria_total_estimada: 36 horas (~9 h/semana)
+    objetivo_geral: Efetuar a transição do desenho 2D para o modelo paramétrico BIM no FreeCAD 26.3 com pranchas TechDraw, seguida de curadoria semântica, classificação ABNT NBR 15965 e georreferenciamento no Bonsai 0.9.0.
+    semanas:
+    - semana: 4
+      fase: 2
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - FreeCAD 26.3.0 (BIM Workbench)
+      objetivos_e_atividades:
+      - Instalar o FreeCAD 26.3 e configurar a bancada BIM (grade 1000 mm, snaps essenciais ativos e caminho do ODA File Converter em ~/.local/bin/ODAFileConverter nas preferências Draft/BIM).
+      - Importar ARQ_Base2D_R00.dxf como guia travado na origem (0,0,0).
+      - Criar estrutura Setup Project com Site (IfcSite), Building (IfcBuilding), Floor (Nível +0,00 e Nível +2,90 Cobertura) e Axis System (A–C / 1–4).
+      - Modelar paredes paramétricas de 15 cm em modo .FCStd nativo (unindo interseções e conferindo alinhamentos) e piso térreo.
+      foco_normativo:
+      - ABNT NBR ISO 16739-1:2026 (hierarquia espacial IFC)
+      - Modelagem paramétrica limpa em .FCStd nativo
+      entregaveis:
+      - Arquivo autoral ARQ.FCStd em 01_WIP/ARQ com hierarquia espacial, eixos, piso térreo e paredes de 15 cm
+    - semana: 5
+      fase: 2
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - FreeCAD 26.3.0 (BIM Workbench)
+      objetivos_e_atividades:
+      - Inserir portas e janelas paramétricas (BIM Window com tipos baseados em LinkGroup), confirmando subtrações automáticas nas paredes.
+      - Modelar cobertura (laje + platibanda/telhado embutido com caimento).
+      - Aplicar acabamentos de pisos e paredes molhadas com a ferramenta BIM_Covering do FreeCAD 26.3.
+      - Criar os 7 objetos de ambiente (Space / IfcSpace) separando área útil e área privativa.
+      foco_normativo:
+      - ABNT NBR 9050:2020 (vãos livres mínimos)
+      - ABNT NBR 12721:2006 (Corr. 3:2021 — áreas úteis vs. privativas)
+      entregaveis:
+      - ARQ.FCStd atualizado com esquadrias paramétricas, cobertura, revestimentos (BIM_Covering) e 7 IfcSpace
+    - semana: 6
+      fase: 2
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - FreeCAD 26.3.0 (BIM + TechDraw)
+      objetivos_e_atividades:
+      - Posicionar Section Planes para planta baixa (z = +1,50 m), Corte AA, Corte BB e fachada.
+      - Extrair vistas 2D (Section Cut / Shape2DView), anotar e compor prancha A2 no TechDraw utilizando o Screen Mode do FreeCAD 26.3 e template SVG conforme ABNT NBR 16752.
+      - Gerar quadro automático de áreas de ambientes com BIM_Report (consulta SQL).
+      - Configurar Manage IFC Elements e Manage IFC Quantities, executar BIM Preflight Checks e exportar ARQ_R00.ifc (IFC 4).
+      foco_normativo:
+      - ABNT NBR 16752:2020
+      - ABNT NBR 6492:2021
+      - Qualidade e integridade de exportação IFC 4
+      entregaveis:
+      - Prancha arquitetônica A2 em PDF gerada a partir do modelo 3D (TechDraw)
+      - Quadro automático de áreas via BIM_Report (soma = 61,27 m²)
+      - Modelo ARQ_R00.ifc exportado sem erros de preflight
+    - semana: 7
+      fase: 2
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - Blender (4.5 LTS a 5.2) + Bonsai 0.9.0 Studio
+      - Bonsai Viewer (série 0.9.0)
+      objetivos_e_atividades:
+      - Instalar Blender (4.5 LTS a 5.2) + extensão Bonsai 0.9.0 Studio + Bonsai Viewer.
+      - Abrir ARQ_R00.ifc no Bonsai Studio e conferir a árvore espacial.
+      - Preencher Pset_WallCommon (IsExternal, LoadBearing, ThermalTransmittance, AcousticRating segundo ABNT NBR 15575) e auditar Qto_WallBaseQuantities / Qto_SlabBaseQuantities.
+      - Atribuir códigos de elementos (Tabela 3E) e resultados (Tabela 3R) da ABNT NBR 15965-5:2022 via IfcClassification.
+      - Configurar georreferenciamento (IfcMapConversion + IfcProjectedCRS em SIRGAS 2000) e salvar ARQ_R01.ifc.
+      foco_normativo:
+      - ABNT NBR 15965-5:2022 (Tabelas 3E e 3R)
+      - ABNT NBR 15575-1/4/5:2025
+      - ABNT NBR ISO 16739-1:2026
+      entregaveis:
+      - Modelo arquitetônico enriquecido e georreferenciado ARQ_R01.ifc em 02_SHARED
+    checklist_validacao:
+    - ARQ_R01.ifc abre rapidamente no Bonsai Viewer sem falhas geométricas nem objetos soltos fora de IfcBuildingStorey.
+    - Zero elementos arquitetônicos exportados como IfcBuildingElementProxy; todas as paredes, lajes, esquadrias, coberturas e ambientes usam classes IFC nativas e tipos (Ifc*Type) associados.
+    - A soma dos 7 IfcSpace totaliza exatamente 61,27 m² de área útil interna (conferida no BIM_Report do FreeCAD e no inspetor do Bonsai).
+    - 100% das paredes, pisos e esquadrias possuem código ABNT NBR 15965, Pset_*Common e Qto_*BaseQuantities preenchidos.
+    - Prancha arquitetônica PDF gerada a partir do modelo 3D (TechDraw) bate integralmente com a geometria da Fase 1.
+  - fase: 3
+    titulo: Disciplinas Complementares e Compatibilização
+    periodo: Semanas 8 a 12
+    carga_horaria_total_estimada: 45 horas (~9 h/semana)
+    objetivo_geral: Modelar as disciplinas de Estrutura, Instalações Hidrossanitárias e Instalações Elétricas em arquivos autorais independentes, federar os quatro modelos IFC e executar compatibilização com IfcClash e BCF.
+    semanas:
+    - semana: 8
+      fase: 3
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - FreeCAD 26.3.0 (BIM Workbench)
+      objetivos_e_atividades:
+      - Iniciar arquivo autoral EST.FCStd na mesma origem (0,0,0) e malha A–C x 1–4, trazendo ARQ_R01.ifc apenas como referência visual.
+      - Lançar 12 sapatas rasas (80 x 80 x 30 cm, cota de apoio -1,00 m), lastro de concreto magro, vigas baldrames (15 x 35 cm) e 12 pilares (P1–P12, seção 14 x 30 cm embutida na alvenaria de 15 cm, ou estudo comparativo 19 x 19 cm).
+      - Atribuir Concreto C25 e Pset_ConcreteElementGeneral (CAA II e cobrimentos nominais).
+      foco_normativo:
+      - ABNT NBR 6118:2026 (seções mínimas, CAA II e cobrimentos)
+      - ABNT NBR 6122:2022 (fundações)
+      - ABNT NBR 8681:2025 (ações e segurança)
+      entregaveis:
+      - EST.FCStd em 01_WIP/EST contendo fundações, baldrames e 12 pilares parametrizados
+    - semana: 9
+      fase: 3
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - FreeCAD 26.3.0 (BIM + Reinforcement WB + TechDraw + Python Console)
+      objetivos_e_atividades:
+      - Modelar vigas superiores (V1–V7, 14 x 35 cm) e laje maciça (L1–L6, h = 10 cm, analisando rebaixo ou passagem hidráulica no banheiro).
+      - Instalar o Reinforcement Workbench e detalhar didaticamente a armadura de um pilar típico (P1) e de uma viga típica (V2) respeitando cobrimento nominal de 30 mm (CAA II).
+      - Emitir a Planta de Fôrmas no TechDraw segundo a ABNT NBR 7191.
+      - Rodar script de auditoria no Console Python do FreeCAD (volume de concreto e conferência de IfcType) e exportar EST_R01.ifc.
+      foco_normativo:
+      - ABNT NBR 6118:2026 (cobrimentos e furos em vigas)
+      - ABNT NBR 7191:1982 (desenhos de fôrmas e armação)
+      - ABNT NBR 7480:2024 (aço CA-50/CA-60)
+      entregaveis:
+      - Planta de Fôrmas Estruturais em PDF (NBR 7191)
+      - Detalhamento didático de armaduras (P1 e V2)
+      - Modelo estrutural EST_R01.ifc em 02_SHARED
+    - semana: 10
+      fase: 3
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - FreeCAD 26.3.0 (BIM Workbench)
+      objetivos_e_atividades:
+      - Criar HID.FCStd na origem oficial (0,0,0).
+      - Modelar reservatório superior (1.000 L sobre o conjunto banheiro/hall com apoio estrutural verificado), alimentador predial, barrilete, registros e colunas/ramais de água fria (IfcPipeSegment PVC DN 25/20) na parede compartilhada Cozinha/Área de Serviço e no Banheiro.
+      - 'Lançar esgoto sanitário: caixa sifonada, ramais DN 40/50/75 com declividade real de 2% e coletor DN 100 com 1% via ferramenta Set Slope, tubo ventilador acima da cobertura, caixa de gordura externa à cozinha e caixas de inspeção.'
+      - Modelar calha e condutores de águas pluviais 100% independentes (DN 75, declividade >= 0,5% e caixa de areia) e exportar HID_R01.ifc.
+      foco_normativo:
+      - ABNT NBR 5626:2020 (água fria e água quente)
+      - ABNT NBR 8160:1999 (esgoto sanitário)
+      - ABNT NBR 10844:1989 (águas pluviais)
+      entregaveis:
+      - Modelo hidrossanitário HID_R01.ifc em 02_SHARED
+      - Planta Hidrossanitária + vista isométrica da parede molhada em PDF
+    - semana: 11
+      fase: 3
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - FreeCAD 26.3.0 ou Bonsai 0.9.0 Studio
+      objetivos_e_atividades:
+      - Criar ELE.FCStd na origem oficial (0,0,0).
+      - Posicionar QDC em parede interna acessível (próximo à circulação/cozinha), caixas octogonais de teto e caixas 4 x 2" (TUGs a 0,30 m / 1,20 m em bancadas e TUE do chuveiro a 2,20 m, atendendo aos mínimos da tabela do projeto-piloto).
+      - Traçar eletrodutos principais (IfcCableCarrierSegment Ø 20–25 mm) pela laje e descidas verticais nas alvenarias.
+      - Registrar divisão de circuitos e proteção DR 30 mA nos Psets e exportar ELE_R01.ifc.
+      foco_normativo:
+      - ABNT NBR 5410:2004 (Corr. 2008 — previsão de cargas, circuitos e DR <= 30 mA)
+      entregaveis:
+      - Modelo elétrico ELE_R01.ifc em 02_SHARED
+      - Planta Baixa Elétrica com quadro de circuitos em PDF
+    - semana: 12
+      fase: 3
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - Bonsai 0.9.0 Studio
+      - Bonsai Viewer (série 0.9.0)
+      - IfcClash
+      objetivos_e_atividades:
+      - Federar ARQ_R01.ifc, EST_R01.ifc, HID_R01.ifc e ELE_R01.ifc no Bonsai Viewer (.ifcfed) para inspeção visual e no Bonsai Studio para executar matriz de IfcClash filtrada (Estrutura x Hidráulica, Estrutura x Elétrica e Hidráulica x Elétrica).
+      - 'Identificar conflitos reais (ex.: tubo DN 100 atravessando viga baldrame sem passagem prevista ou descida hidráulica cruzando pilar) e conferir se eventuais furos em vigas superiores cumprem <= 12 x 12 cm ou Ø <= 12,5 cm, <= h/3 e distância >= 2h das faces de apoio segundo a ABNT NBR 6118:2026 (item 13.2.5.1).'
+      - Registrar no mínimo 5 tópicos completos em BCF (câmera, snapshot, descrição e responsável).
+      - Corrigir os conflitos exclusivamente nos arquivos autorais das disciplinas responsáveis (gerando revisão R02.ifc) e reexecutar IfcClash até zerar interferências críticas.
+      foco_normativo:
+      - Compatibilização BIM e federação multidisciplinar
+      - ABNT NBR 6118:2026 (item 13.2.5.1 — limites de furos em vigas)
+      - Padrão BCF 2.1/3.0
+      entregaveis:
+      - Sessão federada .ifcfed
+      - Pacote COORD_Clashes_R01.bcf com mínimo de 5 interferências documentadas
+      - Revisão compatibilizada ARQ_R02.ifc, EST_R02.ifc, HID_R02.ifc e ELE_R02.ifc com zero colisões críticas
+    checklist_validacao:
+    - Os quatro arquivos IFC (ARQ, EST, HID, ELE) sobrepõem-se no Bonsai Viewer com erro de alinhamento de origem e níveis <= 1 mm.
+    - Todos os pilares, vigas, lajes e sapatas respeitam seções e cobrimentos da ABNT NBR 6118:2026 (CAA II) e o reservatório superior apóia-se em estrutura compatível.
+    - Esgoto sanitário (declividades 2% / 1%, ventilação e caixa de gordura) e águas pluviais (declividade >= 0,5% e caixa de areia) operam como redes 100% independentes (ABNT NBR 8160 e ABNT NBR 10844).
+    - A rodada R01 do IfcClash originou pacote .bcf com pelo menos 5 interferências reais documentadas e resolvidas na revisão R02 (zero colisões críticas remanescentes entre tubulações e pilares ou vigas não perfuráveis).
+    - 'Pranchas complementares emitidas em PDF: Planta de Fôrmas Estruturais (ABNT NBR 7191), Planta Hidrossanitária + isométrico da parede molhada e Planta Baixa Elétrica com quadro de circuitos.'
+  - fase: 4
+    titulo: Quantitativos SINAPI, Auditoria em Python e Portfólio de Estágio
+    periodo: Semanas 13 a 16
+    carga_horaria_total_estimada: 36 horas (~9 h/semana)
+    objetivo_geral: Extrair quantitativos auditáveis aderentes aos Cadernos Técnicos do SINAPI, executar auditoria normativa automatizada via Python + IDS e empacotar o portfólio técnico para processos seletivos de estágio.
+    semanas:
+    - semana: 13
+      fase: 4
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - Bonsai 0.9.0 Studio (IfcCSV)
+      objetivos_e_atividades:
+      - 'Revisar os Cadernos Técnicos oficiais do SINAPI (CAIXA) para os 6 grupos centrais do projeto-piloto: (1) Alvenaria de vedação (m² líquido descontando todos os vãos), (2) Concreto armado (m³ geométrico por peça), (3) Fôrmas (m² de área de contato com concreto em pilares, vigas e fundo de laje), (4) Revestimentos/Chapisco/Emboço (m² efetivo descontando vãos), (5) Esquadrias (m² para janelas e unidade para portas) e (6) Tubulações/Eletrodutos (metro linear por DN/material).'
+      - Extrair tabelas iniciais de quantitativos utilizando IfcCSV no Bonsai.
+      foco_normativo:
+      - Metodologia SINAPI (11.ª edição, março de 2026) e Cadernos Técnicos CAIXA
+      entregaveis:
+      - Tabelas preliminares de quantitativos extraídas via IfcCSV para os 6 grupos SINAPI
+    - semana: 14
+      fase: 4
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - Python 3.11–3.13 (venv / uv)
+      - ifcopenshell 0.9.0.post1
+      - ifctester
+      - ifcclash
+      - pandas
+      - openpyxl
+      objetivos_e_atividades:
+      - Montar ambiente virtual Python com ifcopenshell 0.9.0.post1, ifctester, ifcclash, ifccsv, bcf-client, pandas e openpyxl.
+      - Criar e executar validador IDS (regras_projeto_piloto.ids) cobrindo propriedades ABNT NBR 15575, códigos ABNT NBR 15965 e largura mínima de portas >= 0,80 m (ABNT NBR 9050).
+      - Executar script de conferência estrutural validando seção >= 360 cm² e fck >= 25 MPa em todas as IfcColumn.
+      - Gerar relatório HTML final de auditoria IDS com 100% de aprovação sobre a revisão R02.
+      foco_normativo:
+      - ABNT NBR ISO 19650-4:2025
+      - Especificação aberta IDS (buildingSMART)
+      - ABNT NBR 9050:2020, ABNT NBR 15965-5:2022 e ABNT NBR 6118:2026
+      entregaveis:
+      - Especificação regras_projeto_piloto.ids em 05_TEMPLATES_E_SCRIPTS
+      - Scripts Python de auditoria normativa e estrutural
+      - Relatório relatorio_auditoria_ids.html com 100% de aprovação em 03_PUBLISHED
+    - semana: 15
+      fase: 4
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - Python + IfcOpenShell + pandas + openpyxl
+      objetivos_e_atividades:
+      - Escrever script unificado lendo ARQ_R02.ifc, EST_R02.ifc, HID_R02.ifc e ELE_R02.ifc.
+      - Conferir todos os quantitativos frente às metas numéricas de referência (~117,01 m² de alvenaria líquida SINAPI vs. ~141,85 m² brutos, ~15,27 m³ de concreto armado, área de contato de fôrmas e metros lineares de tubos por DN).
+      - Evidenciar o desvio percentual entre área bruta e área líquida (21,2%).
+      - 'Exportar planilha .xlsx contendo duas abas: Resumo Orçamentário (estrutura SINAPI) e Memória de Cálculo Auditável (por GlobalId).'
+      foco_normativo:
+      - Rastreabilidade BIM 5D (Qto -> GlobalId -> SINAPI)
+      - Cadernos Técnicos SINAPI
+      entregaveis:
+      - Script Python de extração orçamentária unificada
+      - Planilha .xlsx SINAPI com abas de Resumo Orçamentário e Memória de Cálculo Auditável por GlobalId em 03_PUBLISHED
+    - semana: 16
+      fase: 4
+      carga_horaria_estimada: 9 h
+      ferramentas:
+      - Git / GitHub
+      - Ferramentas de diagramação PDF
+      objetivos_e_atividades:
+      - Publicar repositório público organizado no GitHub com README.md técnico, imagens, arquitetura do fluxo, instruções reprodutíveis para os scripts, arquivo .ids e resumo .bcf.
+      - Montar dossiê de portfólio em PDF (6 a 8 páginas, <= 10 MB) com pranchas vetoriais, estudo de caso real de compatibilização BCF (antes x depois), tabela SINAPI e relatório IDS.
+      - Atualizar currículo e perfil no LinkedIn de forma transparente (sem exageros em Revit), destacando OpenBIM, normas ABNT vigentes e automação em Python.
+      - Ensaiar apresentação técnica objetiva de 5 minutos sobre o projeto-piloto.
+      foco_normativo:
+      - Empregabilidade, comunicação técnica e governança de portfólio
+      entregaveis:
+      - Repositório público no GitHub
+      - Dossiê de portfólio em PDF (6–8 páginas, <= 10 MB)
+      - Currículo e LinkedIn atualizados
+    checklist_validacao:
+    - Planilha .xlsx gerada por Python inclui aba de memória de cálculo por GlobalId, aplica desconto integral de vãos na alvenaria (explicitando o desvio bruto vs. líquido) e calcula fôrmas pela área de contato com o concreto conforme Cadernos Técnicos SINAPI.
+    - Relatório HTML do IfcTester comprova 100% de aprovação do modelo final R02 contra regras_projeto_piloto.ids.
+    - Repositório GitHub publicado com scripts Python comentados, arquivo .ids, resumo .bcf e imagens limpas (sem arquivos temporários ou binários desnecessários).
+    - Dossiê PDF de portfólio (6–8 páginas, <= 10 MB) revisado visualmente e currículo atualizado de forma transparente (sem exageros em Revit), destacando OpenBIM, normas ABNT vigentes e automação em Python.
+pendencias_e_proximos_passos:
+- ordem: 1
+  item: Fusão, auditoria sintática e geração determinística do YAML local no Zsh
+  status: Pendente imediato
+  detalhes: Salvar esta resposta como guia_openbim_parte2.json ao lado de guia_openbim_parte1.json e executar o script Zsh/Python (uv run --with pyyaml python3 ou python3 com python3-pyyaml) para validar as 8 chaves obrigatórias e gerar guia_openbim_auditoria.json e guia_openbim_auditoria.yaml com blocos literais '|', arquivando ambos em PILOTO-RESIDENCIA-70M2/00_DOCS_E_NORMAS.
+- ordem: 2
+  item: Criação da árvore completa de diretórios do CDE local (PILOTO-RESIDENCIA-70M2) no Zsh
+  status: Pendente imediato
+  detalhes: Gerar todas as pastas do CDE simplificado segundo a ABNT NBR ISO 19650 (00_DOCS_E_NORMAS, 01_WIP/ARQ, 01_WIP/EST, 01_WIP/HID, 01_WIP/ELE, 02_SHARED, 03_PUBLISHED, 04_ARCHIVED e 05_TEMPLATES_E_SCRIPTS) e definir o caminho raiz no sistema de arquivos do usuário.
+- ordem: 3
+  item: Teste prático de ida e volta (roundtrip DXF <-> DWG) e plotagem PDF entre CADCraft e ODA File Converter
+  status: Pendente imediato
+  detalhes: Desenhar um retângulo de teste no CADCraft (interface em en-US), salvar em .dxf, exportar um .pdf vetorial de verificação e executar conversão de ida e volta .dxf -> .dwg -> .dxf via ODA File Converter (com Audit marcado) para validar a cadeia completa da Fase 1.
+- ordem: 4
+  item: Definição do calendário semanal de blocos de estudo pelo estudante
+  status: Aguardando confirmação do usuário
+  detalhes: Informar quais dias da semana serão reservados para os 3 blocos de 3 horas (ou 4 blocos de 2 h a 2h30) a fim de calibrar o ritmo e as datas de conferência de bancada da Aula 1.
+- ordem: 5
+  item: Execução da Aula 1 / Semana 1 no CADCraft (com referências de interface em en-US)
+  status: Próxima etapa prática da trilha
+  detalhes: 'Configurar unidades em metros (m) no Model Space, criar o template com as 10 camadas ByLayer da ABNT NBR 16861:2020 e desenhar a malha-base ancorada em (0,00 ; 0,00): projeção da casa (7,00 x 10,00 m), lote (10,00 x 20,00 m), recuos, eixos A–C / 1–4, alvenarias de 15 cm e parede divisória Banheiro/Hall (x = 2,35 a 2,50 m).'
+- ordem: 6
+  item: Instalações programadas para fases futuras (regra de uma ferramenta por fase)
+  status: Agendado
+  detalhes: Instalar FreeCAD 26.3.0 na Semana 4 (integrando ~/.local/bin/ODAFileConverter nas preferências Draft/BIM), Blender + Bonsai 0.9.0 Studio + Bonsai Viewer na Semana 7, Reinforcement Workbench na Semana 9 e ambiente virtual Python OpenBIM (ifcopenshell 0.9.0.post1, ifctester, ifcclash, ifccsv, bcf-client, pandas, openpyxl e ezdxf) na Semana 14.
