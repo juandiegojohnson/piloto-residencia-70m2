@@ -1,0 +1,28 @@
+# CAD / CADCraft
+*.bak
+*.dwl
+*.dwl2
+*.sv$
+*.tmp
+
+# FreeCAD
+*.FCBak
+*.FCStd1
+*.FCStd2
+
+# Blender / Bonsai
+*.blend1
+*.blend2
+*.ifcview
+
+# Python / Ferramentas
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Sistema / Editores
+.DS_Store
+Thumbs.db
+*~
