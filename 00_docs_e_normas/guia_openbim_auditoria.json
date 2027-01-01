@@ -5,8 +5,8 @@
     "objetivo": "Consolidar a fundamentação técnica da metodologia BIM (OpenBIM), o mapa verificado das normas ABNT vigentes e revogadas, a arquitetura da pilha de software livre para hardware Linux modesto e o registro literal das instalações e configurações validadas até o momento para preparar estudante de Engenharia Civil para vagas de estágio em projetos e obras.",
     "data_consolidacao": "2027-01-01",
     "data_referencia_normativa": "2026-12",
-    "versao_esquema": "1.0.0",
-    "escopo_parte": "1_de_2",
+    "versao_esquema": "1.1.0",
+    "escopo_parte": "consolidado_integral",
     "chaves_incluidas": [
       "metadados",
       "fundamentacao_normativa_bim",
@@ -31,6 +31,14 @@
       "shell": "Zsh",
       "ambiente_grafico": "GNOME sobre Wayland (com execução via XWayland por QT_QPA_PLATFORM=xcb para binários Qt sem plugin Wayland)",
       "usuario_linux_validado": "diego (/home/diego)"
+    },
+    "repositorio_github": {
+      "usuario_pessoal": "juandiegojohnson",
+      "organizacao_distinta": "Juan-Diego-Johnson",
+      "nome_repositorio": "piloto-residencia-70m2",
+      "url_https": "https://github.com/juandiegojohnson/piloto-residencia-70m2",
+      "url_ssh": "git@github.com:juandiegojohnson/piloto-residencia-70m2.git",
+      "branch_ativa_publicada": "chore/00-setup-cde"
     }
   },
   "fundamentacao_normativa_bim": {
@@ -552,6 +560,73 @@
         }
       ],
       "validacao_terminal": "Confirmado pelo usuário: update-desktop-database atualizado com êxito, lançador funcional e ícone vetorial personalizado exibido corretamente no GNOME."
+    },
+    {
+      "etapa": 7,
+      "descricao": "Padronização da pasta raiz do projeto para kebab-case minúsculo (piloto-residencia-70m2), criação da árvore completa do CDE em snake_case minúsculo (00_docs_e_normas, 01_wip/{arq,est,hid,ele}, 02_shared, 03_published, 04_archived e 05_templates_e_scripts), criação de arquivos .gitkeep nos diretórios vazios para preservação da estrutura no Git, movimentação de guia_openbim_auditoria.json e guia_openbim_auditoria.yaml da raiz para 00_docs_e_normas/, remoção das partes intermediárias (guia_openbim_parte1.json e guia_openbim_parte2.json) e criação literal do arquivo .gitignore cobrindo CADCraft, FreeCAD, Blender/Bonsai, Python e arquivos temporários do sistema.",
+      "comandos_zsh": [
+        "cd ..",
+        "mv -- PILOTO-RESIDENCIA-70M2 piloto-residencia-70m2",
+        "cd piloto-residencia-70m2",
+        "mkdir -p 00_docs_e_normas 01_wip/{arq,est,hid,ele} 02_shared 03_published 04_archived 05_templates_e_scripts",
+        "touch 01_wip/{arq,est,hid,ele}/.gitkeep {02_shared,03_published,04_archived,05_templates_e_scripts}/.gitkeep",
+        "mv -- guia_openbim_auditoria.json guia_openbim_auditoria.yaml 00_docs_e_normas/",
+        "rm -f -- guia_openbim_parte1.json guia_openbim_parte2.json",
+        "cat <<'EOF' > .gitignore\n# CAD / CADCraft\n*.bak\n*.dwl\n*.dwl2\n*.sv$\n*.tmp\n\n# FreeCAD\n*.FCBak\n*.FCStd1\n*.FCStd2\n\n# Blender / Bonsai\n*.blend1\n*.blend2\n*.ifcview\n\n# Python / Ferramentas\n.venv/\n__pycache__/\n*.py[cod]\n.pytest_cache/\n.ruff_cache/\n\n# Sistema / Editores\n.DS_Store\nThumbs.db\n*~\nEOF"
+      ],
+      "arquivos_criados_ou_alterados": [
+        {
+          "caminho": ".gitignore",
+          "permissoes": "0644",
+          "conteudo": "# CAD / CADCraft\n*.bak\n*.dwl\n*.dwl2\n*.sv$\n*.tmp\n\n# FreeCAD\n*.FCBak\n*.FCStd1\n*.FCStd2\n\n# Blender / Bonsai\n*.blend1\n*.blend2\n*.ifcview\n\n# Python / Ferramentas\n.venv/\n__pycache__/\n*.py[cod]\n.pytest_cache/\n.ruff_cache/\n\n# Sistema / Editores\n.DS_Store\nThumbs.db\n*~\n"
+        },
+        {
+          "caminho": "00_docs_e_normas/guia_openbim_auditoria.json",
+          "permissoes": "0644",
+          "conteudo": "Arquivo JSON canônico consolidado v1.0.0 movido da raiz do projeto para 00_docs_e_normas/."
+        },
+        {
+          "caminho": "00_docs_e_normas/guia_openbim_auditoria.yaml",
+          "permissoes": "0644",
+          "conteudo": "Arquivo YAML canônico equivalente v1.0.0 movido da raiz do projeto para 00_docs_e_normas/."
+        },
+        {
+          "caminho": "01_wip/{arq,est,hid,ele}/.gitkeep",
+          "permissoes": "0644",
+          "conteudo": ""
+        },
+        {
+          "caminho": "{02_shared,03_published,04_archived,05_templates_e_scripts}/.gitkeep",
+          "permissoes": "0644",
+          "conteudo": ""
+        }
+      ],
+      "validacao_terminal": "Estrutura do CDE padronizada em minúsculas sob piloto-residencia-70m2, arquivos consolidados transferidos para 00_docs_e_normas/, partes intermediárias removidas e .gitignore gravado na raiz do repositório."
+    },
+    {
+      "etapa": 8,
+      "descricao": "Configuração do versionamento Git e publicação no GitHub preservando a política estrita de não realizar commits diretos na branch main: criação da branch chore/00-setup-cde com os arquivos pendentes da working tree, commit inicial na branch, diagnóstico do erro de remoto SSH (Repository not found), correção da URL de origin para a conta pessoal juandiegojohnson com sufixo .git, alinhamento sobre origin/main e envio bem-sucedido da branch ao repositório remoto.",
+      "comandos_zsh": [
+        "git switch -c chore/00-setup-cde",
+        "git status",
+        "git add -A",
+        "git commit -m \"chore(cde): estrutura inicial ISO 19650, .gitignore e auditoria do guia\"",
+        "git remote -v",
+        "ssh -T git@github.com",
+        "gh repo list Juan-Diego-Johnson --limit 20",
+        "git remote set-url origin git@github.com:juandiegojohnson/piloto-residencia-70m2.git",
+        "git fetch origin",
+        "git rebase origin/main",
+        "git push -u origin chore/00-setup-cde"
+      ],
+      "arquivos_criados_ou_alterados": [
+        {
+          "caminho": ".git/config",
+          "permissoes": "0644",
+          "conteudo": "Configuração local do remoto origin atualizada para git@github.com:juandiegojohnson/piloto-residencia-70m2.git e rastreamento upstream da branch chore/00-setup-cde."
+        }
+      ],
+      "validacao_terminal": "Confirmado pelo usuário: após corrigir o usuário do remoto de Juan-Diego-Johnson (organização) para juandiegojohnson (conta pessoal), a branch chore/00-setup-cde foi salva com êxito no repositório remoto sem commits diretos na branch main."
     }
   ],
   "incidentes_e_ajustes": [
@@ -603,12 +678,27 @@
       "diagnostico": "A combinação de duplicação literal completa em JSON e YAML no mesmo turno, cobertura exaustiva de todo o histórico da conversa e requisitos estritos de integridade sintática e ortografia BR-1971 excedeu o limite operacional de geração em resposta única.",
       "solucao_aplicada": "Particionamento sem perdas em dois turnos JSON balanceados de 4 chaves cada (guia_openbim_parte1.json e guia_openbim_parte2.json), adotando JSON como fonte única de verdade (Single Source of Truth) e disponibilizando script determinístico em Zsh + Python (uv run --with pyyaml python3) para fundir, validar a presença das 8 chaves obrigatórias e gerar guia_openbim_auditoria.json e guia_openbim_auditoria.yaml com blocos literais '|', além de opção de conversão YAML por turno no chat.",
       "status_validacao": "Em execução controlada: Parte 1 de 2 concluída e salva em guia_openbim_parte1.json; Parte 2 de 2 emitida neste turno."
+    },
+    {
+      "id": "INC-08",
+      "problema": "Auditoria inicial executada diretamente na pasta raiz do repositório e convenção inicial de diretório raiz e subpastas do CDE toda em letras maiúsculas (PILOTO-RESIDENCIA-70M2 e 00_DOCS_E_NORMAS).",
+      "diagnostico": "Manter arquivos de auditoria soltos na raiz polui o nível superior do repositório (reservado a governança como README.md e .gitignore), e diretórios em maiúsculo geram URLs menos limpas no GitHub, dificultam o uso diário no Zsh e podem provocar conflitos de sensibilidade a maiúsculas/minúsculas quando clonados em Windows ou macOS.",
+      "solucao_aplicada": "Padronização da pasta raiz e do repositório para kebab-case minúsculo (piloto-residencia-70m2) e das subpastas do CDE para snake_case minúsculo (00_docs_e_normas, 01_wip/arq, 01_wip/est, 01_wip/hid, 01_wip/ele, 02_shared, 03_published, 04_archived e 05_templates_e_scripts), criação de arquivos .gitkeep nos diretórios vazios, movimentação de guia_openbim_auditoria.json e guia_openbim_auditoria.yaml para 00_docs_e_normas/ e remoção de guia_openbim_parte1.json e guia_openbim_parte2.json.",
+      "status_validacao": "Resolvido e versionado na branch chore/00-setup-cde."
+    },
+    {
+      "id": "INC-09",
+      "problema": "Erro 'ERROR: Repository not found. fatal: Could not read from remote repository.' ao executar git fetch origin ou git pull.",
+      "diagnostico": "A verificação com git remote -v exibiu origin apontando para git@github.com:Juan-Diego-Johnson/piloto-residencia-70m2 (sem o sufixo .git) e gh repo list mostrou apenas o repositório privado Juan-Diego-Johnson/ufs-monitor-platform. O usuário identificou que Juan-Diego-Johnson é o nome da organização/empresa, enquanto o nome de usuário da conta pessoal no GitHub é juandiegojohnson.",
+      "solucao_aplicada": "Atualização do remoto origin para git@github.com:juandiegojohnson/piloto-residencia-70m2.git e execução do fluxo de sincronização e envio (git push -u origin chore/00-setup-cde) para o repositório sob a conta pessoal juandiegojohnson.",
+      "status_validacao": "Validado pelo usuário: branch chore/00-setup-cde salva com sucesso no repositório remoto."
     }
   ],
   "projeto_piloto_e_cde": {
-    "identificador": "PILOTO-RESIDENCIA-70M2",
+    "identificador": "piloto-residencia-70m2",
     "convencao_nomenclatura": {
-      "padrao_principal": "PILOTO-[DISCIPLINA]-[CONTEUDO]-R[XX].[ext]",
+      "padrao_repositorio_e_diretorios": "Pasta raiz e nome do repositório em kebab-case minúsculo (piloto-residencia-70m2); subpastas do CDE em snake_case minúsculo (00_docs_e_normas, 01_wip/arq, 01_wip/est, 01_wip/hid, 01_wip/ele, 02_shared, 03_published, 04_archived e 05_templates_e_scripts) para agilidade no Zsh e portabilidade entre sistemas operacionais.",
+      "padrao_principal_entregaveis": "PILOTO-[DISCIPLINA]-[CONTEUDO]-R[XX].[ext] (mantendo siglas em maiúsculo nos arquivos entregáveis para preservar a leitura profissional ISO 19650 de escritório de Engenharia).",
       "codigos_disciplina": [
         "ARQ",
         "EST",
@@ -631,62 +721,72 @@
         "ELE_R02.ifc",
         "COORD_Clashes_R01.bcf"
       ],
-      "regra_controle_revisoes": "Nunca apagar revisões antigas; mover toda revisão superada para 04_ARCHIVED a fim de preservar trilha imutável de auditoria segundo a ABNT NBR ISO 19650."
+      "regra_controle_revisoes": "No repositório Git/GitHub, o histórico imutável de commits e as tags anotadas exercem o papel de arquivamento da ABNT NBR ISO 19650; manter 04_archived/.gitkeep para documentar a estrutura formal do CDE sem duplicar arquivos binários antigos (.FCStd, .blend, .dwg ou .pdf) dentro de 04_archived."
     },
     "arvore_cde_iso_19650": {
-      "pasta_raiz": "PILOTO-RESIDENCIA-70M2",
+      "pasta_raiz": "piloto-residencia-70m2",
       "referencia_normativa": "ABNT NBR ISO 19650-1:2022 (Corr. 2:2025) e ABNT NBR ISO 19650-2:2022",
       "diretorios": [
         {
-          "caminho": "PILOTO-RESIDENCIA-70M2/00_DOCS_E_NORMAS",
+          "caminho": "piloto-residencia-70m2/00_docs_e_normas",
           "estado_cde": "Documentação de referência e governança",
-          "finalidade": "Anotações das normas ABNT vigentes, tabelas de referência, resumo do projeto e arquivos de auditoria consolidados (JSON/YAML).",
+          "possui_gitkeep": false,
+          "finalidade": "Anotações das normas ABNT vigentes, tabelas de referência, resumo do projeto e arquivos canônicos de auditoria consolidada (guia_openbim_auditoria.json e guia_openbim_auditoria.yaml).",
           "subpastas": []
         },
         {
-          "caminho": "PILOTO-RESIDENCIA-70M2/01_WIP",
+          "caminho": "piloto-residencia-70m2/01_wip",
           "estado_cde": "Work in Progress (Em Andamento)",
+          "possui_gitkeep": false,
           "finalidade": "Arquivos autorais em edição ativa, separados rigorosamente por disciplina para impedir edição cruzada.",
           "subpastas": [
             {
-              "caminho": "PILOTO-RESIDENCIA-70M2/01_WIP/ARQ",
+              "caminho": "piloto-residencia-70m2/01_wip/arq",
+              "possui_gitkeep": true,
               "finalidade": "Arquivos autorais de Arquitetura (.dxf no CADCraft e ARQ.FCStd no FreeCAD)."
             },
             {
-              "caminho": "PILOTO-RESIDENCIA-70M2/01_WIP/EST",
+              "caminho": "piloto-residencia-70m2/01_wip/est",
+              "possui_gitkeep": true,
               "finalidade": "Arquivos autorais de Estrutura (EST.FCStd no FreeCAD)."
             },
             {
-              "caminho": "PILOTO-RESIDENCIA-70M2/01_WIP/HID",
+              "caminho": "piloto-residencia-70m2/01_wip/hid",
+              "possui_gitkeep": true,
               "finalidade": "Arquivos autorais de Instalações Hidrossanitárias (HID.FCStd no FreeCAD)."
             },
             {
-              "caminho": "PILOTO-RESIDENCIA-70M2/01_WIP/ELE",
+              "caminho": "piloto-residencia-70m2/01_wip/ele",
+              "possui_gitkeep": true,
               "finalidade": "Arquivos autorais de Instalações Elétricas (ELE.FCStd no FreeCAD ou arquivo autoral no Bonsai)."
             }
           ]
         },
         {
-          "caminho": "PILOTO-RESIDENCIA-70M2/02_SHARED",
+          "caminho": "piloto-residencia-70m2/02_shared",
           "estado_cde": "Shared (Compartilhado)",
+          "possui_gitkeep": true,
           "finalidade": "Arquivos revisados e verificados quanto à garantia da qualidade, prontos para troca entre ferramentas ou disciplinas (ex.: PILOTO-ARQ-Base2D-R00.dxf, modelos .ifc compartilhados e pacotes .bcf de coordenação).",
           "subpastas": []
         },
         {
-          "caminho": "PILOTO-RESIDENCIA-70M2/03_PUBLISHED",
+          "caminho": "piloto-residencia-70m2/03_published",
           "estado_cde": "Published (Publicado)",
+          "possui_gitkeep": true,
           "finalidade": "Entregáveis finais aprovados: pranchas em PDF vetorial, planilhas SINAPI (.csv/.xlsx), relatórios IDS (.html/.sqlite/.json) e dossiê de portfólio.",
           "subpastas": []
         },
         {
-          "caminho": "PILOTO-RESIDENCIA-70M2/04_ARCHIVED",
+          "caminho": "piloto-residencia-70m2/04_archived",
           "estado_cde": "Archived (Arquivado)",
-          "finalidade": "Revisões antigas superadas (nunca apagar revisões; mover para este diretório para manter histórico de auditoria).",
+          "possui_gitkeep": true,
+          "finalidade": "Estrutura documental do estado Archived da ISO 19650 mantida com .gitkeep; no GitHub, o histórico imutável de commits e tags substitui cópias redundantes de binários antigos.",
           "subpastas": []
         },
         {
-          "caminho": "PILOTO-RESIDENCIA-70M2/05_TEMPLATES_E_SCRIPTS",
+          "caminho": "piloto-residencia-70m2/05_templates_e_scripts",
           "estado_cde": "Suporte técnico e automação",
+          "possui_gitkeep": true,
           "finalidade": "Templates .dxf (CADCraft), templates .svg (FreeCAD TechDraw e Bonsai), folhas de estilo CSS, especificações .ids e scripts Python (IfcOpenShell, IfcTester, IfcClash e extração SINAPI).",
           "subpastas": []
         }
@@ -1161,6 +1261,99 @@
           "Dossiê de portfólio em PDF (6 a 8 páginas, até 10 MB) contendo pranchas vetoriais (Arquitetura, Fôrmas Estruturais e Instalações), capturas nítidas do modelo federado, estudo de caso de conflito detectado e resolvido via BCF (antes e depois), tabela-resumo de quantitativos SINAPI evidenciando o desconto integral de vãos e captura do relatório HTML de auditoria IDS com 100% de aprovação."
         ]
       }
+    },
+    "governanca_git_e_github": {
+      "politica_main": "Nunca realizar commits diretamente na branch main; todo trabalho ocorre em branches dedicadas por etapa/semana e integra-se à main exclusivamente via Pull Request (ou merge controlado no GitHub após conferência de bancada).",
+      "modelo_fluxo": "GitHub Flow por semana/marco combinado com tags anotadas ao encerramento de cada fase, mantendo a branch main permanentemente limpa e apresentável como portfólio de estágio.",
+      "branches_por_etapa": [
+        {
+          "etapa": "Dia 0 (Setup)",
+          "branches": [
+            "chore/00-setup-cde"
+          ],
+          "escopo": "Pastas do CDE em minúsculas com .gitkeep, .gitignore, README.md e arquivos de auditoria JSON/YAML em 00_docs_e_normas/.",
+          "tag_marco": "v0.0-cde-setup"
+        },
+        {
+          "etapa": "Fase 1 (Semanas 1 a 3)",
+          "branches": [
+            "fase1/s01-template-2d",
+            "fase1/s02-cortes-blocos",
+            "fase1/s03-prancha-2d"
+          ],
+          "escopo": "Template .dxf, planta baixa, cortes AA/BB, fachada frontal, quadro de esquadrias e prancha PDF vetorial 2D.",
+          "tag_marco": "v0.1-fase1-2d"
+        },
+        {
+          "etapa": "Fase 2 (Semanas 4 a 7)",
+          "branches": [
+            "fase2/s04-arq-paredes",
+            "fase2/s05-arq-esquadrias",
+            "fase2/s06-arq-techdraw",
+            "fase2/s07-arq-bonsai-ifc"
+          ],
+          "escopo": "ARQ.FCStd, prancha TechDraw, quadro BIM_Report, ARQ_R00.ifc e ARQ_R01.ifc enriquecido no Bonsai.",
+          "tag_marco": "v0.2-fase2-arq"
+        },
+        {
+          "etapa": "Fase 3 (Semanas 8 a 12)",
+          "branches": [
+            "fase3/s08-est-fundacoes",
+            "fase3/s09-est-formas",
+            "fase3/s10-hid",
+            "fase3/s11-ele",
+            "fase3/s12-coord-bcf"
+          ],
+          "escopo": "Modelos EST, HID e ELE, pranchas complementares, sessão federada .ifcfed, pacote .bcf e revisão compatibilizada R02.",
+          "tag_marco": "v0.3-fase3-coord"
+        },
+        {
+          "etapa": "Fase 4 (Semanas 13 a 16)",
+          "branches": [
+            "feat/s13-ifccsv-sinapi",
+            "feat/s14-auditoria-ids",
+            "feat/s15-extrator-sinapi",
+            "docs/s16-portfolio"
+          ],
+          "escopo": "Scripts Python, especificação .ids, relatório HTML, planilha .xlsx SINAPI, README.md técnico e dossiê PDF final.",
+          "tag_marco": "v1.0-portfolio"
+        }
+      ],
+      "tags_marco": [
+        {
+          "tag": "v0.0-cde-setup",
+          "descricao": "Setup inicial do CDE local e auditoria OpenBIM"
+        },
+        {
+          "tag": "v0.1-fase1-2d",
+          "descricao": "Conclusão da Fase 1: projeto 2D normalizado NBR 16752 e NBR 6492"
+        },
+        {
+          "tag": "v0.2-fase2-arq",
+          "descricao": "Conclusão da Fase 2: arquitetura 3D paramétrica, classificação NBR 15965 e ARQ_R01.ifc"
+        },
+        {
+          "tag": "v0.3-fase3-coord",
+          "descricao": "Conclusão da Fase 3: disciplinas complementares, compatibilização IfcClash/BCF e revisão R02.ifc"
+        },
+        {
+          "tag": "v1.0-portfolio",
+          "descricao": "Conclusão da Fase 4: auditoria IDS, quantitativos SINAPI em Python e portfólio de estágio"
+        }
+      ],
+      "fluxo_pr_e_merge": [
+        "1. Abrir branch da semana a partir de main sincronizada com origin/main (git switch main && git pull origin main && git switch -c <branch>).",
+        "2. Realizar commits objetivos na branch da semana e enviar ao remoto (git push -u origin <branch>).",
+        "3. Concluir checklist da semana, abrir Pull Request contra main no GitHub (via interface web ou gh pr create) e efetuar o merge no remoto (ou localmente com git merge --no-ff quando aplicável).",
+        "4. Sincronizar a branch main local (git fetch origin && git switch main && git pull origin main) e remover a branch integrada (git branch -d <branch> e git push origin --delete <branch>).",
+        "5. Ao encerrar uma fase completa, criar e publicar a tag anotada correspondente (git tag -a <tag> -m \"<mensagem>\" && git push origin <tag>)."
+      ],
+      "regras_texto_puro_vs_binarios": {
+        "arquivos_texto_puro": "Arquivos .dxf, .ifc, .ids, .svg, .json, .yaml e .py são texto puro versionados nativamente com eficiência pelo Git.",
+        "arquivos_binarios": "Arquivos .FCStd, .blend, .dwg e .pdf são binários; para o projeto residencial de 70 m² mantêm tamanho reduzido sem exigir Git LFS, devendo receber commit somente ao fechamento de etapas estáveis (evitando commits a cada microajuste).",
+        "arquivos_ignorados": "Backups e caches temporários (*.bak, *.dwl, *.dwl2, *.sv$, *.tmp, *.FCBak, *.FCStd1, *.FCStd2, *.blend1, *.blend2, *.ifcview, .venv/, __pycache__/, *.py[cod], .pytest_cache/, .ruff_cache/, .DS_Store, Thumbs.db e *~) permanecem bloqueados pelo .gitignore.",
+        "preservacao_pastas_vazias": "Pastas inicialmente vazias do CDE são preservadas no Git por meio de arquivos vazios .gitkeep."
+      }
     }
   },
   "plano_autoestudo_16_semanas": {
@@ -1193,7 +1386,7 @@
             ],
             "objetivos_e_atividades": [
               "Instalar e validar CADCraft v0.22.1 e ODA File Converter no Fedora 45 (concluído).",
-              "Estruturar a pasta-mãe PILOTO-RESIDENCIA-70M2 como CDE local simplificado (ABNT NBR ISO 19650).",
+              "Estruturar a pasta-mãe piloto-residencia-70m2 como CDE local simplificado (ABNT NBR ISO 19650).",
               "Configurar unidades em metros (m) no Model Space (padrão único) e montar template .dxf com as 10 camadas ByLayer (ARQ-PAREDE-CORTE 0,50 mm, ARQ-ESQUADRIA 0,25 mm, ARQ-VISTA 0,25 mm, ARQ-HACHURA 0,13 mm, ARQ-PROJECAO 0,18 mm, ARQ-EIXO 0,13 mm, ARQ-COTA 0,13 mm, ARQ-TEXTO 0,18 mm, ARQ-TERRENO 0,35 mm e ARQ-PRANCHA 0,70 mm).",
               "Traçar a malha-base ancorada na origem (0,00 ; 0,00): projeção externa da casa de (0,00 ; 0,00) a (7,00 ; 10,00), limites do lote 10,00 x 20,00 m de (-1,50 ; -5,00) a (8,50 ; 15,00), recuos de 5,00 m e 1,50 m e eixos estruturais A (0,075), B (3,675), C (6,925) e 1 (0,075), 2 (4,225), 3 (6,375), 4 (9,925).",
               "Lançar paredes externas e internas de 15 cm com RECTANG, PLINE, OFFSET (0,075 m para cada lado dos eixos) e TRIM, inserindo a parede divisória entre Banheiro (2,20 m livres) e Hall (1,10 m livres) em x = 2,35 a 2,50 m entre os Eixos 2 e 3."
@@ -1204,9 +1397,9 @@
               "ABNT NBR ISO 19650-1:2022 (CDE local e nomenclatura)"
             ],
             "entregaveis": [
-              "Árvore de diretórios PILOTO-RESIDENCIA-70M2",
+              "Árvore de diretórios piloto-residencia-70m2",
               "Template .dxf com 10 camadas ByLayer",
-              "Esqueleto geométrico 2D (lote, recuos, eixos A–C / 1–4 e alvenarias de 15 cm) em 01_WIP/ARQ"
+              "Esqueleto geométrico 2D (lote, recuos, eixos A–C / 1–4 e alvenarias de 15 cm) em 01_wip/arq"
             ]
           },
           {
@@ -1251,8 +1444,8 @@
               "ABNT NBR 6492:2021 (documentação arquitetônica)"
             ],
             "entregaveis": [
-              "Prancha arquitetônica 2D em PDF vetorial monocromático em 03_PUBLISHED",
-              "Base limpa ARQ_Base2D_R00.dxf em 02_SHARED pronta para importação no FreeCAD"
+              "Prancha arquitetônica 2D em PDF vetorial monocromático em 03_published",
+              "Base limpa ARQ_Base2D_R00.dxf em 02_shared pronta para importação no FreeCAD"
             ]
           }
         ],
@@ -1289,7 +1482,7 @@
               "Modelagem paramétrica limpa em .FCStd nativo"
             ],
             "entregaveis": [
-              "Arquivo autoral ARQ.FCStd em 01_WIP/ARQ com hierarquia espacial, eixos, piso térreo e paredes de 15 cm"
+              "Arquivo autoral ARQ.FCStd em 01_wip/arq com hierarquia espacial, eixos, piso térreo e paredes de 15 cm"
             ]
           },
           {
@@ -1358,7 +1551,7 @@
               "ABNT NBR ISO 16739-1:2026"
             ],
             "entregaveis": [
-              "Modelo arquitetônico enriquecido e georreferenciado ARQ_R01.ifc em 02_SHARED"
+              "Modelo arquitetônico enriquecido e georreferenciado ARQ_R01.ifc em 02_shared"
             ]
           }
         ],
@@ -1395,7 +1588,7 @@
               "ABNT NBR 8681:2025 (ações e segurança)"
             ],
             "entregaveis": [
-              "EST.FCStd em 01_WIP/EST contendo fundações, baldrames e 12 pilares parametrizados"
+              "EST.FCStd em 01_wip/est contendo fundações, baldrames e 12 pilares parametrizados"
             ]
           },
           {
@@ -1419,7 +1612,7 @@
             "entregaveis": [
               "Planta de Fôrmas Estruturais em PDF (NBR 7191)",
               "Detalhamento didático de armaduras (P1 e V2)",
-              "Modelo estrutural EST_R01.ifc em 02_SHARED"
+              "Modelo estrutural EST_R01.ifc em 02_shared"
             ]
           },
           {
@@ -1441,7 +1634,7 @@
               "ABNT NBR 10844:1989 (águas pluviais)"
             ],
             "entregaveis": [
-              "Modelo hidrossanitário HID_R01.ifc em 02_SHARED",
+              "Modelo hidrossanitário HID_R01.ifc em 02_shared",
               "Planta Hidrossanitária + vista isométrica da parede molhada em PDF"
             ]
           },
@@ -1462,7 +1655,7 @@
               "ABNT NBR 5410:2004 (Corr. 2008 — previsão de cargas, circuitos e DR <= 30 mA)"
             ],
             "entregaveis": [
-              "Modelo elétrico ELE_R01.ifc em 02_SHARED",
+              "Modelo elétrico ELE_R01.ifc em 02_shared",
               "Planta Baixa Elétrica com quadro de circuitos em PDF"
             ]
           },
@@ -1550,9 +1743,9 @@
               "ABNT NBR 9050:2020, ABNT NBR 15965-5:2022 e ABNT NBR 6118:2026"
             ],
             "entregaveis": [
-              "Especificação regras_projeto_piloto.ids em 05_TEMPLATES_E_SCRIPTS",
+              "Especificação regras_projeto_piloto.ids em 05_templates_e_scripts",
               "Scripts Python de auditoria normativa e estrutural",
-              "Relatório relatorio_auditoria_ids.html com 100% de aprovação em 03_PUBLISHED"
+              "Relatório relatorio_auditoria_ids.html com 100% de aprovação em 03_published"
             ]
           },
           {
@@ -1574,7 +1767,7 @@
             ],
             "entregaveis": [
               "Script Python de extração orçamentária unificada",
-              "Planilha .xlsx SINAPI com abas de Resumo Orçamentário e Memória de Cálculo Auditável por GlobalId em 03_PUBLISHED"
+              "Planilha .xlsx SINAPI com abas de Resumo Orçamentário e Memória de Cálculo Auditável por GlobalId em 03_published"
             ]
           },
           {
@@ -1613,39 +1806,39 @@
   "pendencias_e_proximos_passos": [
     {
       "ordem": 1,
-      "item": "Fusão, auditoria sintática e geração determinística do YAML local no Zsh",
+      "item": "Aplicar delta_v1_1.json e atualizar 00_docs_e_normas/guia_openbim_auditoria.{json,yaml}",
       "status": "Pendente imediato",
-      "detalhes": "Salvar esta resposta como guia_openbim_parte2.json ao lado de guia_openbim_parte1.json e executar o script Zsh/Python (uv run --with pyyaml python3 ou python3 com python3-pyyaml) para validar as 8 chaves obrigatórias e gerar guia_openbim_auditoria.json e guia_openbim_auditoria.yaml com blocos literais '|', arquivando ambos em PILOTO-RESIDENCIA-70M2/00_DOCS_E_NORMAS."
+      "detalhes": "Salvar este bloco JSON como delta_v1_1.json na raiz de piloto-residencia-70m2, executar o script idempotente Zsh + Python (uv run --with pyyaml python3) para fundir a v1.1.0, normalizar caminhos do CDE nas 16 semanas, auditar a equivalência integral entre JSON e YAML, remover delta_v1_1.json e commitar a atualização na branch chore/00-setup-cde (ou em docs/00-auditoria-v1-1 caso o PR já tenha sido mesclado)."
     },
     {
       "ordem": 2,
-      "item": "Criação da árvore completa de diretórios do CDE local (PILOTO-RESIDENCIA-70M2) no Zsh",
+      "item": "Concluir Pull Request e merge de chore/00-setup-cde para main, criar tag v0.0-cde-setup e abrir fase1/s01-template-2d",
       "status": "Pendente imediato",
-      "detalhes": "Gerar todas as pastas do CDE simplificado segundo a ABNT NBR ISO 19650 (00_DOCS_E_NORMAS, 01_WIP/ARQ, 01_WIP/EST, 01_WIP/HID, 01_WIP/ELE, 02_SHARED, 03_PUBLISHED, 04_ARCHIVED e 05_TEMPLATES_E_SCRIPTS) e definir o caminho raiz no sistema de arquivos do usuário."
+      "detalhes": "Abrir e aprovar o Pull Request de chore/00-setup-cde para main no repositório juandiegojohnson/piloto-residencia-70m2, sincronizar a main local com git fetch origin && git switch main && git pull origin main, publicar a tag anotada v0.0-cde-setup, apagar a branch antiga e abrir fase1/s01-template-2d."
     },
     {
       "ordem": 3,
-      "item": "Teste prático de ida e volta (roundtrip DXF <-> DWG) e plotagem PDF entre CADCraft e ODA File Converter",
+      "item": "Executar teste prático de ida e volta (roundtrip DXF <-> DWG) e plotagem PDF entre CADCraft e ODA File Converter",
       "status": "Pendente imediato",
-      "detalhes": "Desenhar um retângulo de teste no CADCraft (interface em en-US), salvar em .dxf, exportar um .pdf vetorial de verificação e executar conversão de ida e volta .dxf -> .dwg -> .dxf via ODA File Converter (com Audit marcado) para validar a cadeia completa da Fase 1."
+      "detalhes": "No CADCraft (interface em en-US), desenhar um retângulo de teste, salvar em .dxf, exportar um .pdf vetorial de conferência e executar a conversão DXF -> DWG -> DXF via ODA File Converter (com Audit ativado) para validar a cadeia completa da Fase 1."
     },
     {
       "ordem": 4,
-      "item": "Definição do calendário semanal de blocos de estudo pelo estudante",
+      "item": "Definir o calendário semanal de blocos de estudo pelo estudante",
       "status": "Aguardando confirmação do usuário",
       "detalhes": "Informar quais dias da semana serão reservados para os 3 blocos de 3 horas (ou 4 blocos de 2 h a 2h30) a fim de calibrar o ritmo e as datas de conferência de bancada da Aula 1."
     },
     {
       "ordem": 5,
-      "item": "Execução da Aula 1 / Semana 1 no CADCraft (com referências de interface em en-US)",
+      "item": "Executar a Aula 1 / Semana 1 no CADCraft (com instruções referenciadas em en-US)",
       "status": "Próxima etapa prática da trilha",
-      "detalhes": "Configurar unidades em metros (m) no Model Space, criar o template com as 10 camadas ByLayer da ABNT NBR 16861:2020 e desenhar a malha-base ancorada em (0,00 ; 0,00): projeção da casa (7,00 x 10,00 m), lote (10,00 x 20,00 m), recuos, eixos A–C / 1–4, alvenarias de 15 cm e parede divisória Banheiro/Hall (x = 2,35 a 2,50 m)."
+      "detalhes": "Configurar unidades em metros (m) no Model Space, montar o template .dxf com as 10 camadas ByLayer da ABNT NBR 16861:2020 em 05_templates_e_scripts e traçar a malha-base ancorada em (0,00 ; 0,00) em 01_wip/arq: projeção da casa (7,00 x 10,00 m), lote (10,00 x 20,00 m), recuos, eixos A–C / 1–4, alvenarias de 15 cm e parede divisória Banheiro/Hall (x = 2,35 a 2,50 m)."
     },
     {
       "ordem": 6,
-      "item": "Instalações programadas para fases futuras (regra de uma ferramenta por fase)",
+      "item": "Instalações programadas das Fases 2 a 4 (regra de uma ferramenta por fase)",
       "status": "Agendado",
-      "detalhes": "Instalar FreeCAD 26.3.0 na Semana 4 (integrando ~/.local/bin/ODAFileConverter nas preferências Draft/BIM), Blender + Bonsai 0.9.0 Studio + Bonsai Viewer na Semana 7, Reinforcement Workbench na Semana 9 e ambiente virtual Python OpenBIM (ifcopenshell 0.9.0.post1, ifctester, ifcclash, ifccsv, bcf-client, pandas, openpyxl e ezdxf) na Semana 14."
+      "detalhes": "Instalar FreeCAD 26.3.0 na Semana 4 (apontando ~/.local/bin/ODAFileConverter nas preferências Draft/BIM), Blender + Bonsai 0.9.0 Studio + Bonsai Viewer na Semana 7, Reinforcement Workbench na Semana 9 e ambiente virtual Python OpenBIM (ifcopenshell 0.9.0.post1, ifctester, ifcclash, ifccsv, bcf-client, pandas, openpyxl e ezdxf) na Semana 14."
     }
   ]
 }
